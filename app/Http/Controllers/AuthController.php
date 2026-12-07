@@ -136,9 +136,6 @@ class AuthController extends Controller
                     ]);
                 };
 
-                $responseNow  = $getTimKerja($tahunSekarang);
-                $responsePrev = $getTimKerja($tahunSekarang - 1);
-
                 // Fungsi cari role user — cek by nipbaru DAN niplama
                 $cekJenisUser = function ($timData, $nipUser, $nipLamaUser) {
                     foreach ($timData as $tim) {
@@ -256,17 +253,6 @@ class AuthController extends Controller
                         'jenis_user' => $jenisUser,
                     ]);
                 }
-
-                Session::put('debug_timkerja', [
-                    'tahun_sekarang' => [
-                        'tahun' => $tahunSekarang,
-                        'data'  => $responseNow->json() ?? null,
-                    ],
-                    'tahun_sebelumnya' => [
-                        'tahun' => $tahunSekarang - 1,
-                        'data'  => $responsePrev->json() ?? null,
-                    ],
-                ]);
 
                 // Tentukan role dari hasil cek timkerja
                 $existing = DB::table('m_pegawai')->where('nip', $nipUser)->first();
