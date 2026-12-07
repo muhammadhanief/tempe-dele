@@ -19,7 +19,19 @@
         .object-cover { object-fit: cover !important; }
         .object-top { object-position: top center !important; }
         input[type="date"].date-indo-input,
-        input[type="date"].date-indo-input::-webkit-datetime-edit { color: transparent !important; }
+        input[type="date"].date-indo-input::-webkit-datetime-edit,
+        input[type="date"].date-indo-input::-webkit-datetime-edit-fields-wrapper,
+        input[type="date"].date-indo-input::-webkit-datetime-edit-text,
+        input[type="date"].date-indo-input::-webkit-datetime-edit-month-field,
+        input[type="date"].date-indo-input::-webkit-datetime-edit-day-field,
+        input[type="date"].date-indo-input::-webkit-datetime-edit-year-field,
+        input[type="date"].date-indo-input::-webkit-datetime-edit-month-field:focus,
+        input[type="date"].date-indo-input::-webkit-datetime-edit-day-field:focus,
+        input[type="date"].date-indo-input::-webkit-datetime-edit-year-field:focus {
+            color: transparent !important;
+            background: transparent !important;
+        }
+        input[type="date"].date-indo-input::selection { background: transparent !important; color: transparent !important; }
         input[type="date"].date-indo-input::-webkit-calendar-picker-indicator { cursor: pointer; opacity: 0.75; }
         input[type="date"].date-indo-input::-webkit-calendar-picker-indicator:hover { opacity: 1; }
     </style>
