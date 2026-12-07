@@ -43,6 +43,19 @@ UPDATE m_pegawai SET role = 'ketua_tim' WHERE nip = '197106131993121001' OR nip_
 -- 8. Perlebar Kolom Password (Update 03 November 2026)
 -- Hash password 60 karakter tidak muat di VARCHAR(50) sehingga fitur Ganti Password error 500.
 ALTER TABLE m_pegawai MODIFY COLUMN password VARCHAR(255) NULL;
+
+-- 9. Pastikan Tabel sessions Tersedia untuk SESSION_DRIVER=database (Update 07 Desember 2026)
+CREATE TABLE IF NOT EXISTS `sessions` (
+  `id` varchar(255) NOT NULL,
+  `user_id` bigint unsigned DEFAULT NULL,
+  `ip_address` varchar(45) DEFAULT NULL,
+  `user_agent` text,
+  `payload` longtext NOT NULL,
+  `last_activity` int NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `sessions_user_id_index` (`user_id`),
+  KEY `sessions_last_activity_index` (`last_activity`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 ```
 
 > [!CAUTION]
@@ -2046,3 +2059,18 @@ Lakukan pengujian cepat setelah proses deploy selesai untuk memastikan semuanya 
   - Klik kotak **Tanggal Lembur**: kalender langsung terbuka; pilih atau ketik tanggal lalu verifikasi preview tanggal lengkap bahasa Indonesia tampil di bawahnya (mis. `📅 Senin, 07 Desember 2026 · Hari kerja — jam mulai default 16:01`).
   - Pilih jam selesai dengan durasi ≥ 2 jam (mis. `19:01`): kotak `⏱️ Estimasi durasi: 3 jam (dihitung 3 jam)` tampil berwarna **hijau** (bukan oranye).
   - Pilih jam selesai dengan durasi < 2 jam (mis. `17:01`): kotak estimasi durasi dan pesan minimal 2 jam tampil berwarna **merah**.
+
+### DK. Uji Perbaikan Sesi Berakhir & Migrasi Session Database (Seksi 121)
+- [ ] **Database & `.env` Server Produksi:**
+  - Pastikan tabel `sessions` sudah dibuat lewat SQL di Bagian 1 (atau sudah ada di database produksi).
+  - Perbarui `.env` server produksi:
+    ```env
+    SESSION_DRIVER=database
+    SESSION_COOKIE=tempe_dele_session
+    SESSION_LIFETIME=480
+    SESSION_SECURE_COOKIE=true
+    ```
+  - Jalankan `php artisan config:clear` dan `php artisan cache:clear`.
+- [ ] **Verifikasi Login & Stabilitas Sesi:**
+  - Login dengan akun pegawai → periksa tabel `sessions` di phpMyAdmin: baris sesi baru tercatat dengan ukuran `payload` yang ringkas (tidak menyimpan `debug_timkerja`).
+  - Lakukan navigasi, buka modal, dan submit/approve setelah jeda waktu: tidak lagi muncul pesan *"Sesi Anda telah berakhir"* secara acak.

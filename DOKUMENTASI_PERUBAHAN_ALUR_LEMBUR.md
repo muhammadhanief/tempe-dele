@@ -6579,5 +6579,32 @@ Mas Hanief meminta penyesuaian kode agar tidak memakai `/tmp` (pola yang sama de
 * Tidak ada perubahan skema database.
 * Unggah 4 berkas view di atas ke peladen produksi, lalu jalankan `php artisan view:clear`.
 
+---
+
+## 121. Penanganan Akar Masalah Sesi Sering Berakhir (*419 / Session Expired*): Pembersihan Payload `debug_timkerja` & Konfigurasi Session Database
+
+### A. Latar Belakang & Hasil Analisa
+Menindaklanjuti laporan Mas Hanief Mentor BPS bahwa banyak pegawai sering mengalami *"Sesi Anda telah berakhir. Silakan masuk kembali."* beserta kecurigaan penggunaan `SESSION_DRIVER=file`, ditemukan penyebab utama berikut:
+1. **Payload Session Membengkak Akibat `debug_timkerja` (`AuthController.php`):**
+   * Saat login berhasil, aplikasi memanggil API `timkerja` dua kali ekstra (`$responseNow` dan `$responsePrev`) lalu menyimpan seluruh JSON timkerja & anggota tim 2 tahun ke dalam session via `Session::put('debug_timkerja', ...)`, padahal key tersebut tidak pernah digunakan di mana pun.
+   * Pada `SESSION_DRIVER=file`, menulis & membaca ulang file session berukuran besar secara bersamaan saat request AJAX paralel rentan memicu *race condition* (file terbaca terpotong / gagal *unserialize*), sehingga sesi langsung dianggap hilang dan memicu HTTP 419.
+2. **Nama Cookie Default (`laravel-session`) & Lifetime Pendek (`120` menit):**
+   * Nama cookie bawaan `laravel-session` berisiko bentrok/tertimpa antar aplikasi Laravel lain di subdomain `*.web.bps.go.id`.
+   * Masa aktif 120 menit (2 jam) terlalu singkat untuk jam kerja kantor pegawai.
+
+### B. Rincian Perubahan
+1. **`app/Http/Controllers/AuthController.php`:**
+   * Menghapus dua pemanggilan API dobel (`$responseNow` dan `$responsePrev`).
+   * Menghapus `Session::put('debug_timkerja', ...)` agar ukuran data session kembali ringkas (hanya ratusan byte) dan proses login menjadi lebih cepat.
+2. **`PANDUAN_DEPLOY_SERVER.md`:**
+   * Menambahkan SQL `CREATE TABLE IF NOT EXISTS sessions (...)` untuk phpMyAdmin server produksi dan panduan pembaruan `.env` (`SESSION_DRIVER=database`, `SESSION_COOKIE=tempe_dele_session`, `SESSION_LIFETIME=480`, `SESSION_SECURE_COOKIE=true`).
+
+### C. Daftar Berkas yang Diperbarui
+| No | File | Keterangan Perubahan |
+| :---: | :--- | :--- |
+| 1 | `app/Http/Controllers/AuthController.php` | Menghapus pemanggilan API dobel `timkerja` dan `Session::put('debug_timkerja', ...)`. |
+| 2 | `DOKUMENTASI_PERUBAHAN_ALUR_LEMBUR.md` | Mencatat hasil analisa dan perbaikan pada Seksi 121. |
+| 3 | `PANDUAN_DEPLOY_SERVER.md` | Menambahkan SQL tabel `sessions` dan konfigurasi `.env` session produksi. |
+
 
 
