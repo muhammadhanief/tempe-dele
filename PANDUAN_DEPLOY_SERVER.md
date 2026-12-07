@@ -2039,3 +2039,12 @@ Lakukan pengujian cepat setelah proses deploy selesai untuk memastikan semuanya 
   - Klik tombol profil: dropdown menu profil menampilkan foto avatar pengguna.
   - Verifikasi aspek rasio: foto pasfoto potret (3:4) tidak melebar/gepeng, terpotong proporsional rapi di dalam lingkaran atau kartu rounded.
   - Klik menu "Profile" (`/profile`): kartu profil menampilkan foto pengguna dengan resolusi tajam dan proporsional.
+
+### DJ. Uji Modal Ajukan Lembur: Tanggal Indonesia, Jam 24 Jam, & Alert Durasi Hijau/Merah (Seksi 120)
+- [ ] **Modal Ajukan Lembur (Pegawai `/lembur`, Ketua Tim `/ketua-tim/lembur`, Admin `/admin/lembur`):**
+  - Klik tombol **Ajukan Lembur**.
+  - Klik kotak **Tanggal Lembur** (atau ikon kalender): kalender Flatpickr berbahasa Indonesia langsung terbuka; pilih tanggal dan verifikasi tampilan menjadi format Indonesia (mis. `07 Desember 2026`).
+  - Verifikasi saat memilih hari kerja/Jumat, **Jam Mulai** otomatis terisi `16:01` / `16:31` dalam format 24 jam.
+  - Klik **Jam Mulai** dan **Jam Selesai**: pemilih jam tampil dalam format **24 jam tanpa AM/PM** (termasuk di perangkat HP / Windows dengan pengaturan 12 jam).
+  - Pilih jam selesai dengan durasi ≥ 2 jam (mis. `19:01`): kotak `⏱️ Estimasi durasi: 3 jam (dihitung 3 jam)` tampil berwarna **hijau** (bukan oranye).
+  - Pilih jam selesai dengan durasi < 2 jam (mis. `17:01`): kotak estimasi durasi dan pesan minimal 2 jam tampil berwarna **merah**.
