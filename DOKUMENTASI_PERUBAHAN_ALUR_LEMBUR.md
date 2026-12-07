@@ -6551,7 +6551,7 @@ Mas Hanief meminta penyesuaian kode agar tidak memakai `/tmp` (pola yang sama de
 
 ---
 
-## 120. Peningkatan UX Modal Ajukan Lembur: Kalender Indonesia (`dd Bulan yyyy`), Jam Format 24 Jam (Anti AM/PM), & Indikator Durasi Hijau/Merah
+## 120. Peningkatan UX Modal Ajukan Lembur: Kalender Filter Seragam (`hh/bb/tttt` + Preview Tanggal Indonesia), Jam 24 Jam 2 Kolom, & Alert Durasi Hijau/Merah
 
 ### A. Latar Belakang
 * Input tanggal bawaan browser (`input[type="date"]`) menampilkan placeholder `dd/mm/yyyy` dan format yang berubah-ubah mengikuti pengaturan bahasa OS pengguna.
@@ -6559,31 +6559,32 @@ Mas Hanief meminta penyesuaian kode agar tidak memakai `/tmp` (pola yang sama de
 * Kotak info `⏱️ Estimasi durasi` berwarna oranye saat durasi sudah valid (≥ 2 jam), sehingga sebagian pegawai mengira ada peringatan/kesalahan.
 
 ### B. Rincian Perubahan
-1. **Integrasi Flatpickr + Locale Indonesia (`resources/views/layouts/app.blade.php`):**
-   * Menambahkan aset Flatpickr v4.6.13 beserta paket bahasa Indonesia (`l10n/id.js`) dan styling aksen oranye BPS (`#faa938`) dengan `z-index: 99999` agar selalu tampil di atas modal.
-2. **Tanggal Lembur Format Indonesia (`07 Desember 2026`):**
-   * Menggunakan Flatpickr `altInput: true`, `altFormat: 'd F Y'`, `locale: 'id'`, `dateFormat: 'Y-m-d'` (nilai kirim ke backend tetap standar `YYYY-MM-DD`).
-   * `allowInput: true`, `clickOpens: true`, `disableMobile: true` + tombol ikon kalender: mengklik kotak input maupun ikon kalender langsung membuka kalender Indonesia, sekaligus tetap mendukung pengetikan manual.
-   * Penanda error tanggal dobel (`border-rose-400 bg-rose-50/40`) dan pembersihan saat buka/tutup modal ikut disinkronkan ke `altInput`.
-3. **Jam Mulai & Jam Selesai Format 24 Jam di Semua Perangkat:**
-   * Menggunakan Flatpickr `enableTime: true`, `noCalendar: true`, `dateFormat: 'H:i'`, `time_24hr: true`, `disableMobile: true`, `allowInput: true`.
-   * Menjamin format **24 jam (`00:00` – `23:59`)** konsisten di semua perangkat (Windows, macOS, Android, iOS) tanpa AM/PM.
-   * Perhitungan estimasi durasi diperbarui real-time via `onValueUpdate`, dan validasi jam sama/batas maksimal 12 jam tetap berjalan via `onClose` / `change`.
+1. **Partial Reusable Kalender & Jam Custom (`resources/views/partials/ajukan_datetime_picker.blade.php`):**
+   * Dibangun mandiri tanpa library eksternal (tanpa Flatpickr) sehingga ringan dan konsisten 100% dengan gaya antarmuka aplikasi.
+   * Dimuat melalui `resources/views/layouts/app.blade.php`.
+2. **Tanggal Lembur Format `hh/bb/tttt` + Kalender UI Seragam Filter + Preview Tanggal Indonesia:**
+   * Input tampilan berformat `hh/bb/tttt` (dengan auto-formatting saat diketik manual dan input tersembunyi `YYYY-MM-DD` untuk backend).
+   * Mengklik kotak input maupun ikon kalender, atau mengetik tanggal valid, langsung memicu panel kalender yang tampilannya **seragam dengan kalender filter halaman lembur** (aksen `#faa938`, navigasi bulan/tahun Indonesia, tombol *Hari ini* & *Tutup*).
+   * Baris `#infoHari` di bawah input menampilkan preview tanggal lengkap bahasa Indonesia (contoh: `📅 Senin, 07 Desember 2026 · Hari kerja — jam mulai default 16:01`).
+3. **Jam Mulai & Jam Selesai Format 24 Jam (Dropdown 2 Kolom Scrollable):**
+   * Input teks berformat `--:--` (auto-format ketikan `HH:MM`) dilengkapi dropdown **2 kolom scrollable** (`00–23` di kiri dan `00–59` di kanan) menyerupai pemilih jam native 24 jam, sehingga bebas AM/PM di semua perangkat.
+   * Perhitungan estimasi durasi diperbarui real-time saat mengetik maupun saat memilih jam/menit.
 4. **Warna Alert `⏱️ Estimasi durasi`:**
    * Durasi valid (`2 jam ≤ durasi ≤ 12 jam`): warna **hijau lembut** (`border-emerald-200 bg-emerald-50 text-emerald-800`).
    * Durasi kurang (`< 2 jam`) atau melebihi batas (`> 12 jam`): warna **merah** (`border-rose-200 bg-rose-50 text-rose-700`).
 
-### C. Daftar Berkas yang Diperbarui
+### C. Daftar Berkas yang Diperbarui / Ditambahkan
 | No | File | Keterangan Perubahan |
 | :---: | :--- | :--- |
-| 1 | `resources/views/layouts/app.blade.php` | Memuat Flatpickr CSS/JS, locale `id.js`, dan tema aksen BPS `#faa938`. |
-| 2 | `resources/views/admin/lembur.blade.php` | Penerapan Flatpickr tanggal Indonesia, jam 24 jam, dan alert durasi hijau/merah pada modal Ajukan Lembur Admin. |
-| 3 | `resources/views/lembur.blade.php` | Penerapan Flatpickr tanggal Indonesia, jam 24 jam, sinkronisasi `old()` input, dan alert durasi hijau/merah pada modal Ajukan Lembur Pegawai. |
-| 4 | `resources/views/ketua-tim/lembur.blade.php` | Sinkronisasi identik dengan `resources/views/lembur.blade.php`. |
+| 1 | `resources/views/partials/ajukan_datetime_picker.blade.php` | *(Baru)* Helper JS kalender seragam filter (`hh/bb/tttt`, preview Indonesia) dan time picker 2 kolom 24 jam. |
+| 2 | `resources/views/layouts/app.blade.php` | Memuat partial `ajukan_datetime_picker`. |
+| 3 | `resources/views/admin/lembur.blade.php` | Penerapan input `hh/bb/tttt`, panel kalender seragam filter, jam 24 jam 2 kolom, dan alert durasi hijau/merah. |
+| 4 | `resources/views/lembur.blade.php` | Penerapan input `hh/bb/tttt`, panel kalender seragam filter, jam 24 jam 2 kolom, sinkronisasi `old()` input, dan alert durasi hijau/merah. |
+| 5 | `resources/views/ketua-tim/lembur.blade.php` | Sinkronisasi identik dengan `resources/views/lembur.blade.php`. |
 
 ### D. Catatan Deploy
 * Tidak ada perubahan skema database.
-* Unggah 4 berkas view di atas ke peladen produksi, lalu jalankan `php artisan view:clear`.
+* Unggah 5 berkas view di atas ke peladen produksi, lalu jalankan `php artisan view:clear`.
 
 
 
