@@ -931,12 +931,13 @@
                             </div>
 
                             {{-- Tanggal Lembur --}}
-                            <div>
-                                <label for="tanggal" class="mb-1.5 block text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                            <div class="relative" id="wrapAjukanTanggal">
+                                <label for="tanggalDisplay" class="mb-1.5 block text-xs font-semibold text-gray-700 uppercase tracking-wider">
                                     Tanggal Lembur
                                 </label>
+                                <input type="hidden" id="tanggal" name="tanggal">
                                 <div class="relative">
-                                    <input type="text" id="tanggal" name="tanggal" placeholder="Contoh: 07 Desember 2026" autocomplete="off"
+                                    <input type="text" id="tanggalDisplay" placeholder="hh/bb/tttt" maxlength="10" autocomplete="off"
                                         class="w-full rounded-xl border border-gray-300 bg-white pl-3.5 pr-10 py-2.5 text-xs sm:text-sm text-gray-800 placeholder:text-gray-400 focus:border-[#faa938] focus:outline-none focus:ring-2 focus:ring-[#faa938]/20 transition-all cursor-pointer">
                                     <button type="button" id="btnTriggerTanggal" tabindex="-1" aria-label="Buka kalender tanggal lembur"
                                         class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-gray-500 hover:text-[#faa938] transition-colors cursor-pointer">
@@ -944,6 +945,30 @@
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                                         </svg>
                                     </button>
+                                </div>
+                                {{-- Kalender Panel (UI Seragam dengan Kalender Filter) --}}
+                                <div id="ajukanDatePanel"
+                                    class="absolute left-0 z-50 mt-2 hidden w-72 max-w-[calc(100vw-2rem)] rounded-2xl border border-gray-200 bg-white p-3.5 shadow-xl">
+                                    <div class="mb-3 flex items-center justify-between">
+                                        <button type="button" id="ajukanDatePrev"
+                                            class="rounded-lg border border-gray-200 p-2 transition-all hover:border-[#faa938] hover:text-[#faa938] cursor-pointer">
+                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512" class="h-3 w-3 fill-current">
+                                                <path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/>
+                                            </svg>
+                                        </button>
+                                        <span id="ajukanDateNavLabel" class="cursor-pointer select-none text-xs font-bold text-gray-900 hover:text-[#faa938]"></span>
+                                        <button type="button" id="ajukanDateNext"
+                                            class="rounded-lg border border-gray-200 p-2 transition-all hover:border-[#faa938] hover:text-[#faa938] cursor-pointer">
+                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512" class="h-3 w-3 fill-current">
+                                                <path d="M278.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L210.7 256 73.4 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160z"/>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    <div id="ajukanDateGrid"></div>
+                                    <div class="mt-3 flex items-center justify-between border-t border-gray-100 pt-2.5">
+                                        <button type="button" id="ajukanBtnToday" class="text-xs font-semibold text-gray-600 hover:text-[#faa938] transition-colors cursor-pointer">Hari ini</button>
+                                        <button type="button" id="ajukanBtnDateClose" class="rounded-full border border-gray-200 px-3 py-1 text-xs font-medium text-gray-600 hover:border-[#faa938] hover:text-[#faa938] transition-colors cursor-pointer">Tutup</button>
+                                    </div>
                                 </div>
                                 <p id="infoHari" class="mt-1 text-xs text-gray-500 hidden"></p>
                                 <div id="errorTanggalDobel" class="hidden mt-1.5 p-2 rounded-xl border border-rose-200 bg-rose-50 text-[11px] text-rose-700 flex items-start gap-1.5">
@@ -965,7 +990,7 @@
                                             Jam Mulai
                                         </label>
                                         <div class="relative">
-                                            <input type="text" id="jam_mulai" name="jam_mulai" required placeholder="--:--" autocomplete="off"
+                                            <input type="text" id="jam_mulai" name="jam_mulai" required placeholder="--:--" maxlength="5" autocomplete="off"
                                                 class="w-full rounded-xl border border-gray-300 bg-white pl-3 pr-9 py-2.5 text-xs sm:text-sm text-gray-800 placeholder:text-gray-400 focus:border-[#faa938] focus:outline-none focus:ring-2 focus:ring-[#faa938]/20 transition-all cursor-pointer">
                                             <button type="button" id="btnTriggerJamMulai" tabindex="-1" aria-label="Pilih jam mulai"
                                                 class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500 hover:text-[#faa938] transition-colors cursor-pointer">
@@ -984,7 +1009,7 @@
                                             Jam Selesai
                                         </label>
                                         <div class="relative">
-                                            <input type="text" id="jam_selesai" name="jam_selesai" placeholder="--:--" autocomplete="off"
+                                            <input type="text" id="jam_selesai" name="jam_selesai" placeholder="--:--" maxlength="5" autocomplete="off"
                                                 class="w-full rounded-xl border border-gray-300 bg-white pl-3 pr-9 py-2.5 text-xs sm:text-sm text-gray-800 placeholder:text-gray-400 focus:border-[#faa938] focus:outline-none focus:ring-2 focus:ring-[#faa938]/20 transition-all cursor-pointer">
                                             <button type="button" id="btnTriggerJamSelesai" tabindex="-1" aria-label="Pilih jam selesai"
                                                 class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500 hover:text-[#faa938] transition-colors cursor-pointer">
@@ -1207,81 +1232,9 @@
     const btnCancel = document.getElementById('btnCancel');
     const overlay   = document.getElementById('modalOverlay');
 
-    let fpTanggal = null;
-    let fpJamMulai = null;
-    let fpJamSelesai = null;
-
-    if (typeof flatpickr !== 'undefined') {
-        const tanggalEl = document.getElementById('tanggal');
-        const jamMulaiEl = document.getElementById('jam_mulai');
-        const jamSelesaiEl = document.getElementById('jam_selesai');
-
-        if (tanggalEl) {
-            fpTanggal = flatpickr(tanggalEl, {
-                locale: 'id',
-                dateFormat: 'Y-m-d',
-                altInput: true,
-                altFormat: 'd F Y',
-                altInputClass: 'w-full rounded-xl border border-gray-300 bg-white pl-3.5 pr-10 py-2.5 text-xs sm:text-sm text-gray-800 placeholder:text-gray-400 focus:border-[#faa938] focus:outline-none focus:ring-2 focus:ring-[#faa938]/20 transition-all cursor-pointer',
-                allowInput: true,
-                clickOpens: true,
-                disableMobile: true,
-                minDate: '1970-01-01',
-                maxDate: '2099-12-31',
-                onChange: function (selectedDates, dateStr) {
-                    if (dateStr) {
-                        tanggalEl.dispatchEvent(new Event('change', { bubbles: true }));
-                    }
-                }
-            });
-            if (fpTanggal.altInput) {
-                fpTanggal.altInput.setAttribute('placeholder', 'Contoh: 07 Desember 2026');
-                fpTanggal.altInput.addEventListener('click', () => fpTanggal.open());
-                fpTanggal.altInput.addEventListener('focus', () => fpTanggal.open());
-            }
-            document.getElementById('btnTriggerTanggal')?.addEventListener('click', () => fpTanggal.open());
-        }
-
-        if (jamMulaiEl) {
-            fpJamMulai = flatpickr(jamMulaiEl, {
-                enableTime: true,
-                noCalendar: true,
-                dateFormat: 'H:i',
-                time_24hr: true,
-                allowInput: true,
-                clickOpens: true,
-                disableMobile: true,
-                minuteIncrement: 1,
-                onValueUpdate: function () {
-                    hitungDurasi();
-                },
-                onClose: function () {
-                    jamMulaiEl.dispatchEvent(new Event('change', { bubbles: true }));
-                }
-            });
-            document.getElementById('btnTriggerJamMulai')?.addEventListener('click', () => fpJamMulai.open());
-        }
-
-        if (jamSelesaiEl) {
-            fpJamSelesai = flatpickr(jamSelesaiEl, {
-                enableTime: true,
-                noCalendar: true,
-                dateFormat: 'H:i',
-                time_24hr: true,
-                allowInput: true,
-                clickOpens: true,
-                disableMobile: true,
-                minuteIncrement: 1,
-                onValueUpdate: function () {
-                    hitungDurasi();
-                },
-                onClose: function () {
-                    jamSelesaiEl.dispatchEvent(new Event('change', { bubbles: true }));
-                }
-            });
-            document.getElementById('btnTriggerJamSelesai')?.addEventListener('click', () => fpJamSelesai.open());
-        }
-    }
+    const fpTanggal = typeof initAjukanDatePicker === 'function' ? initAjukanDatePicker() : null;
+    const fpJamMulai = typeof initAjukanTimePicker === 'function' ? initAjukanTimePicker('jam_mulai', 'btnTriggerJamMulai') : null;
+    const fpJamSelesai = typeof initAjukanTimePicker === 'function' ? initAjukanTimePicker('jam_selesai', 'btnTriggerJamSelesai') : null;
 
     function openModal() {
         modal.classList.remove('hidden');
@@ -1295,8 +1248,7 @@
         document.getElementById('previewDurasi').classList.add('hidden');
         document.getElementById('errorDurasiMinimal')?.classList.add('hidden');
         document.getElementById('errorTanggalDobel')?.classList.add('hidden');
-        document.getElementById('tanggal')?.classList.remove('border-rose-400', 'bg-rose-50/40');
-        fpTanggal?.altInput?.classList.remove('border-rose-400', 'bg-rose-50/40');
+        document.getElementById('tanggalDisplay')?.classList.remove('border-rose-400', 'bg-rose-50/40');
         document.getElementById('jam_selesai')?.removeAttribute('min');
         const canvasBox = document.getElementById('signatureCanvasBox') || canvas?.closest('.overflow-hidden');
         if (canvasBox) {
@@ -1341,7 +1293,7 @@
     function periksaTanggalDobel(tglValue) {
         const errorTglBox = document.getElementById('errorTanggalDobel');
         const errorTglText = document.getElementById('errorTanggalDobelText');
-        const tanggalInput = document.getElementById('tanggal');
+        const tanggalInput = document.getElementById('tanggalDisplay') || document.getElementById('tanggal');
         const btnSubmit = document.getElementById('btnSubmitAjukan');
 
         if (tglValue && existingDatesDB[tglValue]) {
@@ -1355,7 +1307,6 @@
             if (tanggalInput) {
                 tanggalInput.classList.add('border-rose-400', 'bg-rose-50/40');
             }
-            fpTanggal?.altInput?.classList.add('border-rose-400', 'bg-rose-50/40');
             if (btnSubmit) {
                 btnSubmit.disabled = true;
                 btnSubmit.classList.add('opacity-50', 'cursor-not-allowed');
@@ -1366,7 +1317,6 @@
             if (tanggalInput) {
                 tanggalInput.classList.remove('border-rose-400', 'bg-rose-50/40');
             }
-            fpTanggal?.altInput?.classList.remove('border-rose-400', 'bg-rose-50/40');
             return false;
         }
     }
@@ -1390,27 +1340,28 @@
         const wrapper         = document.getElementById('wrapperJamSelesai');
         const jamSelesaiInput = document.getElementById('jam_selesai');
 
+        const previewTgl = typeof formatTanggalIndoLengkap === 'function' ? formatTanggalIndoLengkap(this.value) : this.value;
         infoHari.classList.remove('hidden');
 
         if (isWeekend || isLibur) {
-            infoHari.textContent = '📅 Hari libur — jam mulai bebas';
+            infoHari.textContent = `📅 ${previewTgl} · Hari libur — jam mulai bebas`;
             infoHari.className   = 'mt-1 text-xs text-black';
             infoMulai.classList.add('hidden');
             if (fpJamMulai) fpJamMulai.clear(); else jamMulai.value = '';
             jamMulai.removeAttribute('min');
         } else if (isFriday) {
-            infoHari.textContent  = '📅 Hari Jumat — jam mulai default 16:31';
+            infoHari.textContent  = `📅 ${previewTgl} · Hari Jumat — jam mulai default 16:31`;
             infoHari.className    = 'mt-1 text-xs text-black';
             infoMulai.textContent = 'Default hari Jumat: 16:31';
             infoMulai.classList.remove('hidden');
-            if (fpJamMulai) fpJamMulai.setDate('16:31', false); else jamMulai.value = '16:31';
+            if (fpJamMulai) fpJamMulai.setTime('16:31', false); else jamMulai.value = '16:31';
             jamMulai.setAttribute('min', '16:31');
         } else {
-            infoHari.textContent  = '📅 Hari kerja — jam mulai default 16:01';
+            infoHari.textContent  = `📅 ${previewTgl} · Hari kerja — jam mulai default 16:01`;
             infoHari.className    = 'mt-1 text-xs text-black';
             infoMulai.textContent = 'Default hari kerja: 16:01';
             infoMulai.classList.remove('hidden');
-            if (fpJamMulai) fpJamMulai.setDate('16:01', false); else jamMulai.value = '16:01';
+            if (fpJamMulai) fpJamMulai.setTime('16:01', false); else jamMulai.value = '16:01';
             jamMulai.setAttribute('min', '16:01');
         }
 
