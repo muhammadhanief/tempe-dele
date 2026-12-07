@@ -1106,8 +1106,16 @@
                             {{-- Tanggal Lembur --}}
                             <div>
                                 <label for="tanggal" class="mb-1.5 block text-xs font-semibold text-gray-700 uppercase tracking-wider">Tanggal Lembur</label>
-                                <input type="date" id="tanggal" name="tanggal" required min="1970-01-01" max="2099-12-31"
-                                    class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-xs sm:text-sm text-gray-800 focus:border-[#faa938] focus:outline-none focus:ring-2 focus:ring-[#faa938]/20 transition-all">
+                                <div class="relative">
+                                    <input type="text" id="tanggal" name="tanggal" required placeholder="Contoh: 07 Desember 2026" autocomplete="off"
+                                        class="w-full rounded-xl border border-gray-300 bg-white pl-3.5 pr-10 py-2.5 text-xs sm:text-sm text-gray-800 placeholder:text-gray-400 focus:border-[#faa938] focus:outline-none focus:ring-2 focus:ring-[#faa938]/20 transition-all cursor-pointer">
+                                    <button type="button" id="btnTriggerTanggal" tabindex="-1" aria-label="Buka kalender tanggal lembur"
+                                        class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-gray-500 hover:text-[#faa938] transition-colors cursor-pointer">
+                                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                        </svg>
+                                    </button>
+                                </div>
                                 <p id="infoHari" class="mt-1 hidden text-xs text-gray-500"></p>
                                 <div id="errorTanggalDobel" class="hidden mt-1.5 p-2 rounded-xl border border-rose-200 bg-rose-50 text-[11px] text-rose-700 flex items-start gap-1.5">
                                     <svg class="w-3.5 h-3.5 text-rose-500 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -1124,8 +1132,16 @@
                                 <div class="grid grid-cols-2 gap-3">
                                     <div>
                                         <label for="jam_mulai" class="mb-1.5 block text-xs font-semibold text-gray-700 uppercase tracking-wider">Jam Mulai</label>
-                                        <input type="time" id="jam_mulai" name="jam_mulai" required
-                                            class="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-xs sm:text-sm text-gray-800 focus:border-[#faa938] focus:outline-none focus:ring-2 focus:ring-[#faa938]/20 transition-all">
+                                        <div class="relative">
+                                            <input type="text" id="jam_mulai" name="jam_mulai" required placeholder="--:--" autocomplete="off"
+                                                class="w-full rounded-xl border border-gray-300 bg-white pl-3 pr-9 py-2.5 text-xs sm:text-sm text-gray-800 placeholder:text-gray-400 focus:border-[#faa938] focus:outline-none focus:ring-2 focus:ring-[#faa938]/20 transition-all cursor-pointer">
+                                            <button type="button" id="btnTriggerJamMulai" tabindex="-1" aria-label="Pilih jam mulai"
+                                                class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500 hover:text-[#faa938] transition-colors cursor-pointer">
+                                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                                </svg>
+                                            </button>
+                                        </div>
                                         <p id="infoJamMulai" class="mt-1 hidden text-[11px] text-amber-600 font-medium">
                                             Default hari kerja: 16:01
                                         </p>
@@ -1133,14 +1149,22 @@
 
                                     <div id="wrapperJamSelesai">
                                         <label for="jam_selesai" class="mb-1.5 block text-xs font-semibold text-gray-700 uppercase tracking-wider">Jam Selesai</label>
-                                        <input type="time" id="jam_selesai" name="jam_selesai" required
-                                            class="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-xs sm:text-sm text-gray-800 focus:border-[#faa938] focus:outline-none focus:ring-2 focus:ring-[#faa938]/20 transition-all">
+                                        <div class="relative">
+                                            <input type="text" id="jam_selesai" name="jam_selesai" required placeholder="--:--" autocomplete="off"
+                                                class="w-full rounded-xl border border-gray-300 bg-white pl-3 pr-9 py-2.5 text-xs sm:text-sm text-gray-800 placeholder:text-gray-400 focus:border-[#faa938] focus:outline-none focus:ring-2 focus:ring-[#faa938]/20 transition-all cursor-pointer">
+                                            <button type="button" id="btnTriggerJamSelesai" tabindex="-1" aria-label="Pilih jam selesai"
+                                                class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500 hover:text-[#faa938] transition-colors cursor-pointer">
+                                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                                </svg>
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
 
                                 {{-- Preview Durasi --}}
                                 <div id="previewDurasiWrapper" class="mt-2">
-                                    <div id="previewDurasi" class="hidden rounded-lg bg-orange-50/70 border border-orange-100 px-3 py-1.5 text-xs text-orange-800">
+                                    <div id="previewDurasi" class="hidden rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 text-xs text-emerald-800">
                                         ⏱️ Estimasi durasi: <span id="durasiLabel"></span>
                                     </div>
                                     <div id="errorDurasiMinimal" class="hidden mt-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700 flex items-center gap-1.5">
@@ -2122,12 +2146,88 @@
         }
     }
 
+    let fpTanggal = null;
+    let fpJamMulai = null;
+    let fpJamSelesai = null;
+
+    if (typeof flatpickr !== 'undefined') {
+        const tanggalEl = document.getElementById('tanggal');
+        const jamMulaiEl = document.getElementById('jam_mulai');
+        const jamSelesaiEl = document.getElementById('jam_selesai');
+
+        if (tanggalEl) {
+            fpTanggal = flatpickr(tanggalEl, {
+                locale: 'id',
+                dateFormat: 'Y-m-d',
+                altInput: true,
+                altFormat: 'd F Y',
+                altInputClass: 'w-full rounded-xl border border-gray-300 bg-white pl-3.5 pr-10 py-2.5 text-xs sm:text-sm text-gray-800 placeholder:text-gray-400 focus:border-[#faa938] focus:outline-none focus:ring-2 focus:ring-[#faa938]/20 transition-all cursor-pointer',
+                allowInput: true,
+                clickOpens: true,
+                disableMobile: true,
+                minDate: '1970-01-01',
+                maxDate: '2099-12-31',
+                onChange: function (selectedDates, dateStr) {
+                    if (dateStr) {
+                        tanggalEl.dispatchEvent(new Event('change', { bubbles: true }));
+                    }
+                }
+            });
+            if (fpTanggal.altInput) {
+                fpTanggal.altInput.setAttribute('placeholder', 'Contoh: 07 Desember 2026');
+                fpTanggal.altInput.addEventListener('click', () => fpTanggal.open());
+                fpTanggal.altInput.addEventListener('focus', () => fpTanggal.open());
+            }
+            document.getElementById('btnTriggerTanggal')?.addEventListener('click', () => fpTanggal.open());
+        }
+
+        if (jamMulaiEl) {
+            fpJamMulai = flatpickr(jamMulaiEl, {
+                enableTime: true,
+                noCalendar: true,
+                dateFormat: 'H:i',
+                time_24hr: true,
+                allowInput: true,
+                clickOpens: true,
+                disableMobile: true,
+                minuteIncrement: 1,
+                onValueUpdate: function () {
+                    hitungDurasi();
+                },
+                onClose: function () {
+                    jamMulaiEl.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+            });
+            document.getElementById('btnTriggerJamMulai')?.addEventListener('click', () => fpJamMulai.open());
+        }
+
+        if (jamSelesaiEl) {
+            fpJamSelesai = flatpickr(jamSelesaiEl, {
+                enableTime: true,
+                noCalendar: true,
+                dateFormat: 'H:i',
+                time_24hr: true,
+                allowInput: true,
+                clickOpens: true,
+                disableMobile: true,
+                minuteIncrement: 1,
+                onValueUpdate: function () {
+                    hitungDurasi();
+                },
+                onClose: function () {
+                    jamSelesaiEl.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+            });
+            document.getElementById('btnTriggerJamSelesai')?.addEventListener('click', () => fpJamSelesai.open());
+        }
+    }
+
     function resetFormAjukan() {
         document.getElementById('kode_tim').value = '';
         document.getElementById('approver_id').value = '';
-        document.getElementById('tanggal').value = '';
-        document.getElementById('jam_mulai').value = '';
-        document.getElementById('jam_selesai').value = '';
+        if (fpTanggal) fpTanggal.clear(); else document.getElementById('tanggal').value = '';
+        if (fpJamMulai) fpJamMulai.clear(); else document.getElementById('jam_mulai').value = '';
+        if (fpJamSelesai) fpJamSelesai.clear(); else document.getElementById('jam_selesai').value = '';
         document.getElementById('jam_selesai')?.removeAttribute('min');
         document.getElementById('uraian').value = '';
         const elUraianCount = document.getElementById('uraianCount');
@@ -2139,6 +2239,7 @@
         document.getElementById('errorDurasiMinimal')?.classList.add('hidden');
         document.getElementById('errorTanggalDobel')?.classList.add('hidden');
         document.getElementById('tanggal')?.classList.remove('border-rose-400', 'bg-rose-50/40');
+        fpTanggal?.altInput?.classList.remove('border-rose-400', 'bg-rose-50/40');
         const btnSubmit = document.getElementById('btnSubmitAjukan');
         if (btnSubmit) {
             btnSubmit.disabled = false;
@@ -2167,6 +2268,9 @@
     window.openModalAjukan = openModalAjukan;
 
     function closeModalAjukan() {
+        fpTanggal?.close();
+        fpJamMulai?.close();
+        fpJamSelesai?.close();
         modalAjukan?.classList.add('hidden');
         document.getElementById('ajukanServerErrors')?.classList.add('hidden');
         document.body.classList.remove('overflow-hidden');
@@ -2189,7 +2293,11 @@
             const isi = (id, nilai, evt) => {
                 const el = document.getElementById(id);
                 if (!el || nilai === undefined || nilai === null) return;
-                el.value = nilai;
+                if (el._flatpickr) {
+                    el._flatpickr.setDate(nilai, false);
+                } else {
+                    el.value = nilai;
+                }
                 if (evt) el.dispatchEvent(new Event(evt, { bubbles: true }));
             };
             isi('approver_id', lama.approver_id, 'change');
@@ -2246,6 +2354,7 @@
             if (tanggalInput) {
                 tanggalInput.classList.add('border-rose-400', 'bg-rose-50/40');
             }
+            fpTanggal?.altInput?.classList.add('border-rose-400', 'bg-rose-50/40');
             if (btnSubmit) {
                 btnSubmit.disabled = true;
                 btnSubmit.classList.add('opacity-50', 'cursor-not-allowed');
@@ -2256,6 +2365,7 @@
             if (tanggalInput) {
                 tanggalInput.classList.remove('border-rose-400', 'bg-rose-50/40');
             }
+            fpTanggal?.altInput?.classList.remove('border-rose-400', 'bg-rose-50/40');
             return false;
         }
     }
@@ -2287,7 +2397,7 @@
 
             infoMulai.classList.add('hidden');
 
-            jamMulai.value = '';
+            if (fpJamMulai) fpJamMulai.clear(); else jamMulai.value = '';
             jamMulai.removeAttribute('min');
         } else if (isFriday) {
             infoHari.textContent = '📅 Hari Jumat — jam mulai default 16:31';
@@ -2296,7 +2406,7 @@
             infoMulai.textContent = 'Default hari Jumat: 16:31';
             infoMulai.classList.remove('hidden');
 
-            jamMulai.value = '16:31';
+            if (fpJamMulai) fpJamMulai.setDate('16:31', false); else jamMulai.value = '16:31';
             jamMulai.setAttribute('min', '16:31');
         } else {
             infoHari.textContent = '📅 Hari kerja — jam mulai default 16:01';
@@ -2305,11 +2415,11 @@
             infoMulai.textContent = 'Default hari kerja: 16:01';
             infoMulai.classList.remove('hidden');
 
-            jamMulai.value = '16:01';
+            if (fpJamMulai) fpJamMulai.setDate('16:01', false); else jamMulai.value = '16:01';
             jamMulai.setAttribute('min', '16:01');
         }
 
-        jamSelesai.value = '';
+        if (fpJamSelesai) fpJamSelesai.clear(); else jamSelesai.value = '';
         hitungDurasi();
     });
 
@@ -2385,11 +2495,9 @@
 
         label.textContent = info;
         preview.className = `rounded-xl border px-3.5 py-2.5 text-xs transition-all ${
-            jam > 12
+            (jam < 2 || jam > 12)
                 ? 'border-rose-200 bg-rose-50 text-rose-700'
-                : (isCrossMidnight
-                    ? 'border-indigo-200 bg-indigo-50 text-indigo-700'
-                    : (jam > 6 ? 'border-amber-200 bg-amber-50 text-amber-800' : 'border-orange-100 bg-orange-50/70 text-orange-800'))
+                : 'border-emerald-200 bg-emerald-50 text-emerald-800'
         }`;
         preview.classList.remove('hidden');
     }
@@ -2398,7 +2506,7 @@
         const jamSelesai = document.getElementById('jam_selesai');
         if (jamSelesai.value && jamSelesai.value === this.value) {
             alert('Jam selesai tidak boleh sama persis dengan jam mulai.');
-            jamSelesai.value = '';
+            if (fpJamSelesai) fpJamSelesai.clear(); else jamSelesai.value = '';
         }
         jamSelesai.removeAttribute('min');
         hitungDurasi();
@@ -2408,7 +2516,8 @@
         const jamMulai = document.getElementById('jam_mulai').value;
         if (jamMulai && this.value === jamMulai) {
             alert('Jam selesai tidak boleh sama persis dengan jam mulai.');
-            this.value = '';
+            if (fpJamSelesai) fpJamSelesai.clear(); else this.value = '';
+            hitungDurasi();
             return;
         }
 
@@ -2419,7 +2528,8 @@
             if (totalMenit < 0) totalMenit += 24 * 60;
             if (totalMenit > 12 * 60) {
                 alert('Durasi lembur melebihi batas wajar harian (maksimal 12 jam). Silakan sesuaikan kembali jam selesai.');
-                this.value = '';
+                if (fpJamSelesai) fpJamSelesai.clear(); else this.value = '';
+                hitungDurasi();
                 return;
             }
         }

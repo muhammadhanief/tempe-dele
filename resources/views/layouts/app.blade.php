@@ -10,6 +10,7 @@
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@toast-ui/calendar@2.1.3/dist/toastui-calendar.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css">
     <link rel="icon" href="{{ asset('images/logo.png') }}" type="image/png">
 
     <style>
@@ -18,9 +19,20 @@
         input[type="number"] { -moz-appearance: textfield; }
         .object-cover { object-fit: cover !important; }
         .object-top { object-position: top center !important; }
+
+        /* Flatpickr Tema Aksen BPS (#faa938) */
+        .flatpickr-calendar { z-index: 99999 !important; border-radius: 1rem; border-color: #e5e7eb; box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1); font-family: inherit; }
+        .flatpickr-day.selected, .flatpickr-day.startRange, .flatpickr-day.endRange,
+        .flatpickr-day.selected:hover, .flatpickr-day.selected:focus { background: #faa938 !important; border-color: #faa938 !important; color: #fff !important; font-weight: 600; }
+        .flatpickr-day.today { border-color: #faa938 !important; }
+        .flatpickr-day.today:hover { background: #fef3c7 !important; color: #92400e !important; }
+        .flatpickr-time input:hover, .flatpickr-time .flatpickr-am-pm:hover,
+        .flatpickr-time input:focus, .flatpickr-time .flatpickr-am-pm:focus { background: #fef3c7 !important; }
     </style>
 
     @stack('styles')
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/l10n/id.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
     <script>
         (function() {
