@@ -30,6 +30,40 @@
         return `${y}-${pad2(m)}-${pad2(d)}`;
     };
 
+    function positionFloatingPanel(anchorEl, panelEl) {
+        const rect = anchorEl.getBoundingClientRect();
+        panelEl.style.position = 'fixed';
+        panelEl.style.zIndex = '99999';
+
+        // Ukur dimensi panel sementara
+        const wasHidden = panelEl.classList.contains('hidden');
+        if (wasHidden) {
+            panelEl.style.visibility = 'hidden';
+            panelEl.classList.remove('hidden');
+        }
+        const panelH = panelEl.offsetHeight || 260;
+        const panelW = panelEl.offsetWidth || 288;
+        if (wasHidden) {
+            panelEl.classList.add('hidden');
+            panelEl.style.visibility = '';
+        }
+
+        const spaceBelow = window.innerHeight - rect.bottom - 8;
+        const spaceAbove = rect.top - 8;
+        let top = rect.bottom + 6;
+        if (spaceBelow < panelH && spaceAbove > spaceBelow) {
+            top = Math.max(8, rect.top - panelH - 6);
+        }
+
+        let left = rect.left;
+        if (left + panelW > window.innerWidth - 8) {
+            left = Math.max(8, window.innerWidth - panelW - 8);
+        }
+
+        panelEl.style.top = `${top}px`;
+        panelEl.style.left = `${left}px`;
+    }
+
     window.initAjukanDatePicker = function () {
         const hiddenInput = document.getElementById('tanggal');
         const displayInput = document.getElementById('tanggalDisplay');
@@ -44,6 +78,11 @@
         const btnClose = document.getElementById('ajukanBtnDateClose');
 
         if (!hiddenInput || !displayInput || !panel || !grid) return null;
+
+        // Portal panel ke document.body agar tidak pernah terpotong oleh overflow modal
+        if (panel.parentElement !== document.body) {
+            document.body.appendChild(panel);
+        }
 
         const now = new Date();
         let view = 'day';
@@ -173,6 +212,7 @@
                 g.appendChild(makeBtn(name.slice(0, 3), 'px-2 py-2 text-xs rounded-lg border transition cursor-pointer ' + cls, () => {
                     viewMonth = m;
                     renderDay();
+                    positionFloatingPanel(displayInput, panel);
                 }));
             });
             grid.appendChild(g);
@@ -198,12 +238,17 @@
                 g.appendChild(makeBtn(_y, 'px-2 py-2 text-xs rounded-lg border transition cursor-pointer ' + cls, () => {
                     viewYear = _y;
                     renderMonth();
+                    positionFloatingPanel(displayInput, panel);
                 }));
             }
             grid.appendChild(g);
         }
 
         function openPanel() {
+            document.querySelectorAll('.ajukan-time-panel-open').forEach(el => {
+                el.classList.add('hidden');
+                el.classList.remove('ajukan-time-panel-open');
+            });
             if (selYear !== null && selMonth !== null) {
                 viewYear = selYear;
                 viewMonth = selMonth;
@@ -212,6 +257,7 @@
                 viewMonth = now.getMonth();
             }
             renderDay();
+            positionFloatingPanel(displayInput, panel);
             panel.classList.remove('hidden');
         }
 
@@ -251,6 +297,7 @@
                 hiddenInput.value = iso;
                 hiddenInput.dispatchEvent(new Event('change', { bubbles: true }));
                 renderDay();
+                positionFloatingPanel(displayInput, panel);
                 panel.classList.remove('hidden');
             }
         });
@@ -259,6 +306,7 @@
             e.stopPropagation();
             if (view === 'day') renderMonth();
             else if (view === 'month') renderYear();
+            positionFloatingPanel(displayInput, panel);
         });
 
         btnPrev?.addEventListener('click', (e) => {
@@ -303,8 +351,14 @@
         });
 
         document.addEventListener('click', (e) => {
-            if (wrap && !wrap.contains(e.target)) {
+            if ((!wrap || !wrap.contains(e.target)) && !panel.contains(e.target)) {
                 closePanel();
+            }
+        });
+
+        window.addEventListener('resize', () => {
+            if (!panel.classList.contains('hidden')) {
+                positionFloatingPanel(displayInput, panel);
             }
         });
 
@@ -335,14 +389,24 @@
         if (!wrap) return null;
 
         const panel = document.createElement('div');
-        panel.className = 'hidden absolute left-0 z-50 mt-1.5 rounded-xl border border-gray-200 bg-white shadow-xl p-1.5 flex gap-1 select-none';
-        panel.style.width = '126px';
+        panel.className = 'hidden rounded-xl border border-gray-200 bg-white shadow-xl p-1.5 select-none';
+        panel.style.width = '112px';
+
+        const gridWrap = document.createElement('div');
+        gridWrap.className = 'flex gap-1';
 
         const colHour = document.createElement('div');
-        colHour.className = 'w-1/2 max-h-52 overflow-y-auto flex flex-col gap-0.5 pr-0.5';
+        colHour.className = 'w-1/2 max-h-56 overflow-y-auto flex flex-col gap-0.5 pr-0.5';
 
         const colMin = document.createElement('div');
-        colMin.className = 'w-1/2 max-h-52 overflow-y-auto flex flex-col gap-0.5 pl-0.5 border-l border-gray-100';
+        colMin.className = 'w-1/2 max-h-56 overflow-y-auto flex flex-col gap-0.5 pl-0.5 border-l border-gray-100';
+
+        gridWrap.appendChild(colHour);
+        gridWrap.appendChild(colMin);
+        panel.appendChild(gridWrap);
+
+        // Portal ke document.body agar tidak pernah terpotong modal
+        document.body.appendChild(panel);
 
         let selHour = null;
         let selMin = null;
@@ -358,8 +422,8 @@
                 btn.dataset.val = hh;
                 btn.textContent = hh;
                 const active = selHour === hh;
-                btn.className = 'w-full py-1.5 text-center text-xs rounded-md transition cursor-pointer ' +
-                    (active ? 'bg-blue-600 text-white font-semibold' : 'text-gray-700 hover:bg-blue-50 hover:text-blue-700');
+                btn.className = 'w-full py-1.5 text-center text-xs font-medium rounded-md transition cursor-pointer ' +
+                    (active ? 'bg-blue-600 text-white font-semibold' : 'text-gray-800 hover:bg-blue-50 hover:text-blue-700');
                 btn.addEventListener('mousedown', (e) => {
                     e.preventDefault();
                     e.stopPropagation();
@@ -377,8 +441,8 @@
                 btn.dataset.val = mm;
                 btn.textContent = mm;
                 const active = selMin === mm;
-                btn.className = 'w-full py-1.5 text-center text-xs rounded-md transition cursor-pointer ' +
-                    (active ? 'bg-blue-600 text-white font-semibold' : 'text-gray-700 hover:bg-blue-50 hover:text-blue-700');
+                btn.className = 'w-full py-1.5 text-center text-xs font-medium rounded-md transition cursor-pointer ' +
+                    (active ? 'bg-blue-600 text-white font-semibold' : 'text-gray-800 hover:bg-blue-50 hover:text-blue-700');
                 btn.addEventListener('mousedown', (e) => {
                     e.preventDefault();
                     e.stopPropagation();
@@ -393,11 +457,11 @@
         function scrollToSelected() {
             if (selHour !== null) {
                 const elH = colHour.querySelector(`[data-val="${selHour}"]`);
-                if (elH) colHour.scrollTop = Math.max(0, elH.offsetTop - 52);
+                if (elH) colHour.scrollTop = Math.max(0, elH.offsetTop - 56);
             }
             if (selMin !== null) {
                 const elM = colMin.querySelector(`[data-val="${selMin}"]`);
-                if (elM) colMin.scrollTop = Math.max(0, elM.offsetTop - 52);
+                if (elM) colMin.scrollTop = Math.max(0, elM.offsetTop - 56);
             }
         }
 
@@ -424,6 +488,7 @@
         }
 
         function openPanel() {
+            document.getElementById('ajukanDatePanel')?.classList.add('hidden');
             document.querySelectorAll('.ajukan-time-panel-open').forEach(el => {
                 if (el !== panel) {
                     el.classList.add('hidden');
@@ -432,6 +497,7 @@
             });
             syncFromInput();
             buildColumns();
+            positionFloatingPanel(input, panel);
             panel.classList.remove('hidden');
             panel.classList.add('ajukan-time-panel-open');
             setTimeout(scrollToSelected, 10);
@@ -441,10 +507,6 @@
             panel.classList.add('hidden');
             panel.classList.remove('ajukan-time-panel-open');
         }
-
-        wrap.appendChild(panel);
-        panel.appendChild(colHour);
-        panel.appendChild(colMin);
 
         input.addEventListener('click', (e) => { e.stopPropagation(); openPanel(); });
         input.addEventListener('focus', () => openPanel());
@@ -480,8 +542,14 @@
         });
 
         document.addEventListener('click', (e) => {
-            if (!wrap.contains(e.target)) {
+            if (!wrap.contains(e.target) && !panel.contains(e.target)) {
                 closePanel();
+            }
+        });
+
+        window.addEventListener('resize', () => {
+            if (!panel.classList.contains('hidden')) {
+                positionFloatingPanel(input, panel);
             }
         });
 
