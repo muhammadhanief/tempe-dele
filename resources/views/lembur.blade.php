@@ -1106,9 +1106,14 @@
                             {{-- Tanggal Lembur --}}
                             <div>
                                 <label for="tanggal" class="mb-1.5 block text-xs font-semibold text-gray-700 uppercase tracking-wider">Tanggal Lembur</label>
-                                <input type="date" id="tanggal" name="tanggal" lang="id" required min="1970-01-01" max="2099-12-31"
-                                    onclick="this.showPicker && this.showPicker()"
-                                    class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-xs sm:text-sm text-gray-800 focus:border-[#faa938] focus:outline-none focus:ring-2 focus:ring-[#faa938]/20 transition-all cursor-pointer">
+                                <div class="relative">
+                                    <input type="date" id="tanggal" name="tanggal" lang="id" required min="1970-01-01" max="2099-12-31"
+                                        onclick="this.showPicker && this.showPicker()"
+                                        class="date-indo-input w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-xs sm:text-sm focus:border-[#faa938] focus:outline-none focus:ring-2 focus:ring-[#faa938]/20 transition-all cursor-pointer">
+                                    <span id="tanggalOverlayText" class="pointer-events-none absolute inset-y-0 left-3.5 right-10 flex items-center text-xs sm:text-sm text-gray-400 truncate">
+                                        Contoh: 07 Desember 2026
+                                    </span>
+                                </div>
                                 <p id="infoHari" class="mt-1 hidden text-xs text-gray-500"></p>
                                 <div id="errorTanggalDobel" class="hidden mt-1.5 p-2 rounded-xl border border-rose-200 bg-rose-50 text-[11px] text-rose-700 flex items-start gap-1.5">
                                     <svg class="w-3.5 h-3.5 text-rose-500 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -2129,6 +2134,7 @@
         document.getElementById('kode_tim').value = '';
         document.getElementById('approver_id').value = '';
         document.getElementById('tanggal').value = '';
+        syncTanggalOverlay('');
         document.getElementById('jam_mulai').value = '';
         document.getElementById('jam_selesai').value = '';
         document.getElementById('jam_selesai')?.removeAttribute('min');
@@ -2263,11 +2269,28 @@
         }
     }
 
+    function syncTanggalOverlay(val) {
+        const overlay = document.getElementById('tanggalOverlayText');
+        if (!overlay) return;
+        const formatted = typeof formatTanggalIndoSingkat === 'function' ? formatTanggalIndoSingkat(val) : '';
+        if (formatted) {
+            overlay.textContent = formatted;
+            overlay.classList.remove('text-gray-400');
+            overlay.classList.add('text-gray-800');
+        } else {
+            overlay.textContent = 'Contoh: 07 Desember 2026';
+            overlay.classList.remove('text-gray-800');
+            overlay.classList.add('text-gray-400');
+        }
+    }
+
     document.getElementById('tanggal')?.addEventListener('input', function () {
+        syncTanggalOverlay(this.value);
         periksaTanggalDobel(this.value);
     });
 
     document.getElementById('tanggal')?.addEventListener('change', function () {
+        syncTanggalOverlay(this.value);
         periksaTanggalDobel(this.value);
 
         const date = new Date(this.value);

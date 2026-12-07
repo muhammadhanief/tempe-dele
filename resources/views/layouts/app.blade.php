@@ -18,11 +18,21 @@
         input[type="number"] { -moz-appearance: textfield; }
         .object-cover { object-fit: cover !important; }
         .object-top { object-position: top center !important; }
+        input[type="date"].date-indo-input,
+        input[type="date"].date-indo-input::-webkit-datetime-edit { color: transparent !important; }
+        input[type="date"].date-indo-input::-webkit-calendar-picker-indicator { cursor: pointer; opacity: 0.75; }
+        input[type="date"].date-indo-input::-webkit-calendar-picker-indicator:hover { opacity: 1; }
     </style>
 
     @stack('styles')
     <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
     <script>
+        window.formatTanggalIndoSingkat = function (isoStr) {
+            if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) return '';
+            const bulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+            const [y, m, d] = isoStr.split('-').map(Number);
+            return `${String(d).padStart(2, '0')} ${bulan[m - 1]} ${y}`;
+        };
         window.formatTanggalIndoLengkap = function (isoStr) {
             if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) return '';
             const bulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
