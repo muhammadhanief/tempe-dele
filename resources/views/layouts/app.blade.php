@@ -22,7 +22,16 @@
 
     @stack('styles')
     <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
-    @include('partials.ajukan_datetime_picker')
+    <script>
+        window.formatTanggalIndoLengkap = function (isoStr) {
+            if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) return '';
+            const bulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+            const hari = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+            const [y, m, d] = isoStr.split('-').map(Number);
+            const dt = new Date(Date.UTC(y, m - 1, d));
+            return `${hari[dt.getUTCDay()]}, ${String(d).padStart(2, '0')} ${bulan[m - 1]} ${y}`;
+        };
+    </script>
     <script>
         (function() {
             try {

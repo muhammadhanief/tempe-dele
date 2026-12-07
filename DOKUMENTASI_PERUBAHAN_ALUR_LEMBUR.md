@@ -6551,40 +6551,32 @@ Mas Hanief meminta penyesuaian kode agar tidak memakai `/tmp` (pola yang sama de
 
 ---
 
-## 120. Peningkatan UX Modal Ajukan Lembur: Kalender Filter Seragam (`hh/bb/tttt` + Preview Tanggal Indonesia), Jam 24 Jam 2 Kolom, & Alert Durasi Hijau/Merah
+## 120. Peningkatan UX Modal Ajukan Lembur: Preview Tanggal Indonesia, Trigger Picker Otomatis, & Alert Durasi Hijau/Merah
 
 ### A. Latar Belakang
-* Input tanggal bawaan browser (`input[type="date"]`) menampilkan placeholder `dd/mm/yyyy` dan format yang berubah-ubah mengikuti pengaturan bahasa OS pengguna.
-* Input jam bawaan browser (`input[type="time"]`) mengikuti format 12 jam (AM/PM) pada sebagian perangkat, sehingga membingungkan pengguna yang tidak terbiasa dengan AM/PM.
-* Kotak info `⏱️ Estimasi durasi` berwarna oranye saat durasi sudah valid (≥ 2 jam), sehingga sebagian pegawai mengira ada peringatan/kesalahan.
+* Pada input tanggal lembur, pengguna membutuhkan pratinjau (*preview*) tanggal dalam bahasa Indonesia yang mudah dibaca beserta pemicu kalender otomatis saat kotak diklik.
+* Kotak info `⏱️ Estimasi durasi` sebelumnya berwarna oranye saat durasi sudah valid (≥ 2 jam), sehingga sebagian pegawai mengira ada peringatan/kesalahan.
 
 ### B. Rincian Perubahan
-1. **Partial Reusable Kalender & Jam Custom (`resources/views/partials/ajukan_datetime_picker.blade.php`):**
-   * Dibangun mandiri tanpa library eksternal (tanpa Flatpickr) sehingga ringan dan konsisten 100% dengan gaya antarmuka aplikasi.
-   * Dimuat melalui `resources/views/layouts/app.blade.php`.
-2. **Tanggal Lembur Format `hh/bb/tttt` + Kalender UI Seragam Filter + Preview Tanggal Indonesia:**
-   * Input tampilan berformat `hh/bb/tttt` (dengan auto-formatting saat diketik manual dan input tersembunyi `YYYY-MM-DD` untuk backend).
-   * Mengklik kotak input maupun ikon kalender, atau mengetik tanggal valid, langsung memicu panel kalender yang tampilannya **seragam dengan kalender filter halaman lembur** (aksen `#faa938`, navigasi bulan/tahun Indonesia, tombol *Hari ini* & *Tutup*).
-   * Baris `#infoHari` di bawah input menampilkan preview tanggal lengkap bahasa Indonesia (contoh: `📅 Senin, 07 Desember 2026 · Hari kerja — jam mulai default 16:01`).
-3. **Jam Mulai & Jam Selesai Format 24 Jam (Dropdown 2 Kolom Scrollable):**
-   * Input teks berformat `--:--` (auto-format ketikan `HH:MM`) dilengkapi dropdown **2 kolom scrollable** (`00–23` di kiri dan `00–59` di kanan) menyerupai pemilih jam native 24 jam, sehingga bebas AM/PM di semua perangkat.
-   * Perhitungan estimasi durasi diperbarui real-time saat mengetik maupun saat memilih jam/menit.
-4. **Warna Alert `⏱️ Estimasi durasi`:**
+1. **UI Native Tetap Dipertahankan + Preview Tanggal Indonesia (`resources/views/layouts/app.blade.php`, `admin/lembur.blade.php`, `lembur.blade.php`, `ketua-tim/lembur.blade.php`):**
+   * Tetap menggunakan `<input type="date" lang="id">` dan `<input type="time">` bawaan peramban agar tata letak modal dan pemilih 2 kolom tetap bersih tanpa terpotong batas modal.
+   * Menambahkan `onclick="this.showPicker && this.showPicker()"` agar mengklik kotak input tanggal maupun jam langsung membuka kalender/pemilih jam.
+   * Baris `#infoHari` di bawah tanggal kini menampilkan preview tanggal lengkap bahasa Indonesia (contoh: `📅 Senin, 07 Desember 2026 · Hari kerja — jam mulai default 16:01`) via helper `window.formatTanggalIndoLengkap()`.
+2. **Warna Alert `⏱️ Estimasi durasi`:**
    * Durasi valid (`2 jam ≤ durasi ≤ 12 jam`): warna **hijau lembut** (`border-emerald-200 bg-emerald-50 text-emerald-800`).
    * Durasi kurang (`< 2 jam`) atau melebihi batas (`> 12 jam`): warna **merah** (`border-rose-200 bg-rose-50 text-rose-700`).
 
-### C. Daftar Berkas yang Diperbarui / Ditambahkan
+### C. Daftar Berkas yang Diperbarui
 | No | File | Keterangan Perubahan |
 | :---: | :--- | :--- |
-| 1 | `resources/views/partials/ajukan_datetime_picker.blade.php` | *(Baru)* Helper JS kalender seragam filter (`hh/bb/tttt`, preview Indonesia) dan time picker 2 kolom 24 jam. |
-| 2 | `resources/views/layouts/app.blade.php` | Memuat partial `ajukan_datetime_picker`. |
-| 3 | `resources/views/admin/lembur.blade.php` | Penerapan input `hh/bb/tttt`, panel kalender seragam filter, jam 24 jam 2 kolom, dan alert durasi hijau/merah. |
-| 4 | `resources/views/lembur.blade.php` | Penerapan input `hh/bb/tttt`, panel kalender seragam filter, jam 24 jam 2 kolom, sinkronisasi `old()` input, dan alert durasi hijau/merah. |
-| 5 | `resources/views/ketua-tim/lembur.blade.php` | Sinkronisasi identik dengan `resources/views/lembur.blade.php`. |
+| 1 | `resources/views/layouts/app.blade.php` | Menambahkan helper global `window.formatTanggalIndoLengkap()`. |
+| 2 | `resources/views/admin/lembur.blade.php` | Menambahkan `lang="id"`, `showPicker()`, preview tanggal Indonesia, dan alert durasi hijau/merah. |
+| 3 | `resources/views/lembur.blade.php` | Menambahkan `lang="id"`, `showPicker()`, preview tanggal Indonesia, dan alert durasi hijau/merah. |
+| 4 | `resources/views/ketua-tim/lembur.blade.php` | Sinkronisasi identik dengan `resources/views/lembur.blade.php`. |
 
 ### D. Catatan Deploy
 * Tidak ada perubahan skema database.
-* Unggah 5 berkas view di atas ke peladen produksi, lalu jalankan `php artisan view:clear`.
+* Unggah 4 berkas view di atas ke peladen produksi, lalu jalankan `php artisan view:clear`.
 
 
 
