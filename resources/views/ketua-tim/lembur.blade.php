@@ -1111,7 +1111,7 @@
                                         onclick="this.showPicker && this.showPicker()"
                                         class="date-indo-input w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-xs sm:text-sm focus:border-[#faa938] focus:outline-none focus:ring-2 focus:ring-[#faa938]/20 transition-all cursor-pointer">
                                     <span id="tanggalOverlayText" class="pointer-events-none absolute inset-y-0 left-3.5 right-10 flex items-center text-xs sm:text-sm text-gray-400 truncate">
-                                        07 Desember 2026
+                                        {{ \Carbon\Carbon::now('Asia/Jakarta')->locale('id')->translatedFormat('d F Y') }}
                                     </span>
                                 </div>
                                 <p id="infoHari" class="mt-1 hidden text-xs text-gray-500"></p>
@@ -2278,7 +2278,7 @@
             overlay.classList.remove('text-gray-400');
             overlay.classList.add('text-gray-800');
         } else {
-            overlay.textContent = '07 Desember 2026';
+            overlay.textContent = typeof getTanggalHariIniIndo === 'function' ? getTanggalHariIniIndo() : '';
             overlay.classList.remove('text-gray-800');
             overlay.classList.add('text-gray-400');
         }

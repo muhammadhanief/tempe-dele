@@ -45,6 +45,11 @@
             const [y, m, d] = isoStr.split('-').map(Number);
             return `${String(d).padStart(2, '0')} ${bulan[m - 1]} ${y}`;
         };
+        window.getTanggalHariIniIndo = function () {
+            const now = new Date();
+            const iso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+            return window.formatTanggalIndoSingkat(iso);
+        };
         window.formatTanggalIndoLengkap = function (isoStr) {
             if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) return '';
             const bulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
