@@ -210,7 +210,6 @@ class AuthController extends Controller
                 Log::info('Timkerja tahun berjalan', [
                     'tahun'  => $tahunSekarang,
                     'status' => $responseTim->status(),
-                    'body'   => $responseTim->json(),
                 ]);
 
                 $jenisUser = null;
@@ -238,7 +237,6 @@ class AuthController extends Controller
                     Log::info('Timkerja tahun sebelumnya (fallback)', [
                         'tahun'  => $tahunSekarang - 1,
                         'status' => $responseTim->status(),
-                        'body'   => $responseTim->json(),
                     ]);
 
                     if ($responseTim->successful()) {
