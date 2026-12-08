@@ -62,21 +62,21 @@
             const pad2 = (n) => String(n).padStart(2, '0');
             const panel = document.createElement('div');
             panel.className = 'hidden rounded-xl border border-slate-200 bg-white shadow-xl p-2 select-none';
-            panel.style.width = '116px';
+            panel.style.width = '124px';
 
             const headerRow = document.createElement('div');
-            headerRow.className = 'grid grid-cols-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400 text-center pb-1.5 mb-1 border-b border-slate-100';
-            headerRow.innerHTML = '<span>Jam</span><span>Mnt</span>';
+            headerRow.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:4px;padding-bottom:6px;border-bottom:1px solid #f1f5f9;';
+            headerRow.innerHTML = '<span style="text-align:center;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#94a3b8;">Jam</span><span style="text-align:center;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#94a3b8;">Mnt</span>';
             panel.appendChild(headerRow);
 
             const gridWrap = document.createElement('div');
-            gridWrap.className = 'flex gap-1.5';
+            gridWrap.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:6px;';
             const colHour = document.createElement('div');
-            colHour.className = 'ajukan-time-col w-1/2 overflow-y-auto flex flex-col gap-0.5';
-            colHour.style.height = '192px';
+            colHour.className = 'ajukan-time-col overflow-y-auto';
+            colHour.style.cssText = 'height:192px;display:flex;flex-direction:column;gap:2px;';
             const colMin = document.createElement('div');
-            colMin.className = 'ajukan-time-col w-1/2 overflow-y-auto flex flex-col gap-0.5 pl-1 border-l border-slate-100';
-            colMin.style.height = '192px';
+            colMin.className = 'ajukan-time-col overflow-y-auto';
+            colMin.style.cssText = 'height:192px;display:flex;flex-direction:column;gap:2px;padding-left:6px;border-left:1px solid #f1f5f9;';
             gridWrap.appendChild(colHour);
             gridWrap.appendChild(colMin);
             panel.appendChild(gridWrap);
@@ -88,7 +88,7 @@
                 const rect = input.getBoundingClientRect();
                 panel.style.position = 'fixed';
                 panel.style.zIndex = '99999';
-                const panelH = 232, panelW = 116;
+                const panelH = 232, panelW = 124;
                 const spaceBelow = window.innerHeight - rect.bottom - 8;
                 const spaceAbove = rect.top - 8;
                 let top = rect.bottom + 6;
@@ -112,8 +112,8 @@
                     btn.type = 'button';
                     btn.dataset.val = hh;
                     btn.textContent = hh;
-                    btn.className = 'w-full h-8 shrink-0 flex items-center justify-center text-xs font-medium rounded-lg transition cursor-pointer ' +
-                        (selHour === hh ? 'bg-[#faa938] text-white font-semibold shadow-2xs' : 'text-slate-700 hover:bg-amber-50 hover:text-amber-700');
+                    btn.style.cssText = 'width:100%;height:32px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;border-radius:8px;cursor:pointer;';
+                    btn.className = (selHour === hh ? 'bg-[#faa938] text-white font-semibold shadow-2xs' : 'text-slate-700 font-medium hover:bg-amber-50 hover:text-amber-700');
                     btn.addEventListener('mousedown', (e) => {
                         e.preventDefault(); e.stopPropagation();
                         selHour = hh;
@@ -128,8 +128,8 @@
                     btn.type = 'button';
                     btn.dataset.val = mm;
                     btn.textContent = mm;
-                    btn.className = 'w-full h-8 shrink-0 flex items-center justify-center text-xs font-medium rounded-lg transition cursor-pointer ' +
-                        (selMin === mm ? 'bg-[#faa938] text-white font-semibold shadow-2xs' : 'text-slate-700 hover:bg-amber-50 hover:text-amber-700');
+                    btn.style.cssText = 'width:100%;height:32px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;border-radius:8px;cursor:pointer;';
+                    btn.className = (selMin === mm ? 'bg-[#faa938] text-white font-semibold shadow-2xs' : 'text-slate-700 font-medium hover:bg-amber-50 hover:text-amber-700');
                     btn.addEventListener('mousedown', (e) => {
                         e.preventDefault(); e.stopPropagation();
                         selMin = mm;
