@@ -6605,5 +6605,36 @@ Menindaklanjuti laporan Mas Hanief Mentor BPS bahwa banyak pegawai sering mengal
 | 2 | `DOKUMENTASI_PERUBAHAN_ALUR_LEMBUR.md` | Mencatat hasil analisa dan perbaikan pada Seksi 121. |
 | 3 | `PANDUAN_DEPLOY_SERVER.md` | Menambahkan SQL tabel `sessions` dan konfigurasi `.env` session produksi. |
 
+---
+
+## 122. Penambahan Foto & Nama Pegawai Pengaju pada Modal Keputusan Lembur (Admin, Ketua Tim, & Kabag Umum)
+
+### A. Latar Belakang
+Menindaklanjuti masukan mentor BPS agar di dalam modal **Keputusan Lembur** langsung tampil nama dan foto pegawai yang mengajukan lembur, sehingga penyetuju (*Admin*, *Ketua Tim*, maupun *Kepala Bagian Umum*) tetap yakin dan tidak lupa siapa pegawai yang sedang diproses setelah modal terbuka.
+
+### B. Rincian Perubahan
+1. **Penyediaan `p.foto_url` pada Controller Pengajuan:**
+   * Menambahkan `'p.foto_url'` ke klausa `select` pada:
+     - `app/Http/Controllers/admin/PengajuanController.php`
+     - `app/Http/Controllers/ketuatim/PengajuanController.php`
+     - `app/Http/Controllers/ketuatim/KabagUmumPengajuanController.php`
+2. **Kartu Identitas Pengaju di Modal Keputusan (`admin/pengajuan.blade.php`, `ketua-tim/pengajuan.blade.php`, `kabag-umum/pengajuan.blade.php`):**
+   * Menampilkan kartu ringkas di bagian atas modal berisi **foto avatar pegawai** (`object-cover object-top`, `referrerpolicy="no-referrer"`, dengan *graceful fallback* ke badge inisial 2 huruf jika `foto_url` kosong atau gagal dimuat), **nama pegawai**, serta **tanggal lembur & nama tim**.
+   * Menggunakan peta data `pengajuMetaMap` berbasis `id_transaksi` agar seluruh tombol pemicu modal (tabel, kartu mobile, linimasa, maupun pembaruan AJAX) otomatis menampilkan foto dan nama tanpa mengubah tanda tangan parameter fungsi.
+
+### C. Daftar Berkas yang Diperbarui
+| No | File | Keterangan Perubahan |
+| :---: | :--- | :--- |
+| 1 | `app/Http/Controllers/admin/PengajuanController.php` | Menambahkan `p.foto_url` pada query pengajuan admin. |
+| 2 | `app/Http/Controllers/ketuatim/PengajuanController.php` | Menambahkan `p.foto_url` pada query pengajuan ketua tim. |
+| 3 | `app/Http/Controllers/ketuatim/KabagUmumPengajuanController.php` | Menambahkan `p.foto_url` pada query pengajuan Kabag Umum. |
+| 4 | `resources/views/admin/pengajuan.blade.php` | Menambahkan kartu foto & nama pengaju pada modal Keputusan Lembur Admin. |
+| 5 | `resources/views/ketua-tim/pengajuan.blade.php` | Menambahkan kartu foto & nama pengaju pada modal Keputusan Lembur Ketua Tim. |
+| 6 | `resources/views/kabag-umum/pengajuan.blade.php` | Menambahkan foto avatar dengan fallback inisial di kartu pengaju modal Kabag Umum. |
+
+### D. Catatan Deploy
+* Tidak ada perubahan skema database (`foto_url` sudah tersedia di `m_pegawai`).
+* Unggah 6 berkas di atas ke peladen produksi, lalu jalankan `php artisan view:clear`.
+
 
 

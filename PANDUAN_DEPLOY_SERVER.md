@@ -2074,3 +2074,8 @@ Lakukan pengujian cepat setelah proses deploy selesai untuk memastikan semuanya 
 - [ ] **Verifikasi Login & Stabilitas Sesi:**
   - Login dengan akun pegawai → periksa tabel `sessions` di phpMyAdmin: baris sesi baru tercatat dengan ukuran `payload` yang ringkas (tidak menyimpan `debug_timkerja`).
   - Lakukan navigasi, buka modal, dan submit/approve setelah jeda waktu: tidak lagi muncul pesan *"Sesi Anda telah berakhir"* secara acak.
+
+### DL. Uji Nama & Foto Pengaju di Modal Keputusan Lembur (Seksi 122)
+- [ ] **Modal Keputusan Lembur (`/admin/pengajuan`, `/ketua-tim/pengajuan`, `/kabag-umum/pengajuan`):**
+  - Buka modal Keputusan Lembur pada salah satu pengajuan (baik dari tabel maupun linimasa).
+  - Verifikasi: di bagian atas modal tampil kartu pengaju berisi **foto profil pegawai** (atau inisial huruf jika `foto_url` kosong), **nama lengkap pegawai**, serta **tanggal & tim**.
