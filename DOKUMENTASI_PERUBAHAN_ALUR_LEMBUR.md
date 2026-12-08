@@ -6558,11 +6558,10 @@ Mas Hanief meminta penyesuaian kode agar tidak memakai `/tmp` (pola yang sama de
 * Kotak info `⏱️ Estimasi durasi` sebelumnya berwarna oranye saat durasi sudah valid (≥ 2 jam), sehingga sebagian pegawai mengira ada peringatan/kesalahan.
 
 ### B. Rincian Perubahan
-1. **UI Native Tetap Dipertahankan + Preview Tanggal Indonesia (`resources/views/layouts/app.blade.php`, `admin/lembur.blade.php`, `lembur.blade.php`, `ketua-tim/lembur.blade.php`):**
-   * Tetap menggunakan `<input type="date" lang="id">` dan `<input type="time">` bawaan peramban agar tata letak modal dan pemilih 2 kolom tetap bersih tanpa terpotong batas modal.
-   * Menambahkan `onclick="this.showPicker && this.showPicker()"` agar mengklik kotak input tanggal maupun jam langsung membuka kalender/pemilih jam.
-   * Menambahkan overlay teks di atas `<input type="date">` (`.date-indo-input`) sehingga placeholder `dd/mm/yyyy` otomatis menampilkan tanggal hari ini berformat Indonesia (misal `07 Desember 2026`) dan tanggal terpilih tampil sebagai `dd Bulan yyyy` tanpa mengubah kalender native browser.
-   * Baris `#infoHari` di bawah tanggal kini menampilkan preview tanggal lengkap bahasa Indonesia (contoh: `📅 Senin, 07 Desember 2026 · Hari kerja — jam mulai default 16:01`) via helper `window.formatTanggalIndoLengkap()`.
+1. **UI Native Tanggal + Preview Indonesia & Jam 24 Jam 2 Kolom (`resources/views/layouts/app.blade.php`, `admin/lembur.blade.php`, `lembur.blade.php`, `ketua-tim/lembur.blade.php`):**
+   * Tanggal tetap menggunakan `<input type="date" lang="id">` dengan `showPicker()` + overlay teks format Indonesia (`dd Bulan yyyy`) agar kalender native tetap utuh.
+   * Jam Mulai & Jam Selesai menggunakan pemilih jam kustom 2 kolom (`00–23` & `00–59`) yang di-portal ke `document.body` (`window.initAjukanTimePicker`), sehingga tampilan tetap 1 kotak `--:--` dengan popup 2 kolom ala browser tanpa terpotong modal dan **100% berformat 24 jam di semua perangkat** (bebas AM/PM).
+   * Baris `#infoHari` di bawah tanggal menampilkan preview tanggal lengkap bahasa Indonesia (contoh: `📅 Senin, 07 Desember 2026 · Hari kerja — jam mulai default 16:01`) via helper `window.formatTanggalIndoLengkap()`.
 2. **Warna Alert `⏱️ Estimasi durasi`:**
    * Durasi valid (`2 jam ≤ durasi ≤ 12 jam`): warna **hijau lembut** (`border-emerald-200 bg-emerald-50 text-emerald-800`).
    * Durasi kurang (`< 2 jam`) atau melebihi batas (`> 12 jam`): warna **merah** (`border-rose-200 bg-rose-50 text-rose-700`).
