@@ -34,6 +34,8 @@
         input[type="date"].date-indo-input::selection { background: transparent !important; color: transparent !important; }
         input[type="date"].date-indo-input::-webkit-calendar-picker-indicator { cursor: pointer; opacity: 0.75; }
         input[type="date"].date-indo-input::-webkit-calendar-picker-indicator:hover { opacity: 1; }
+        .ajukan-time-col { scrollbar-width: none; -ms-overflow-style: none; }
+        .ajukan-time-col::-webkit-scrollbar { display: none; }
     </style>
 
     @stack('styles')
@@ -59,15 +61,22 @@
 
             const pad2 = (n) => String(n).padStart(2, '0');
             const panel = document.createElement('div');
-            panel.className = 'hidden rounded-xl border border-gray-200 bg-white shadow-xl p-1.5 select-none';
+            panel.className = 'hidden rounded-xl border border-slate-200 bg-white shadow-xl p-2 select-none';
             panel.style.width = '116px';
 
+            const headerRow = document.createElement('div');
+            headerRow.className = 'grid grid-cols-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400 text-center pb-1.5 mb-1 border-b border-slate-100';
+            headerRow.innerHTML = '<span>Jam</span><span>Mnt</span>';
+            panel.appendChild(headerRow);
+
             const gridWrap = document.createElement('div');
-            gridWrap.className = 'flex gap-1';
+            gridWrap.className = 'flex gap-1.5';
             const colHour = document.createElement('div');
-            colHour.className = 'w-1/2 max-h-56 overflow-y-auto flex flex-col gap-0.5 pr-0.5';
+            colHour.className = 'ajukan-time-col w-1/2 overflow-y-auto flex flex-col gap-0.5';
+            colHour.style.height = '192px';
             const colMin = document.createElement('div');
-            colMin.className = 'w-1/2 max-h-56 overflow-y-auto flex flex-col gap-0.5 pl-0.5 border-l border-gray-100';
+            colMin.className = 'ajukan-time-col w-1/2 overflow-y-auto flex flex-col gap-0.5 pl-1 border-l border-slate-100';
+            colMin.style.height = '192px';
             gridWrap.appendChild(colHour);
             gridWrap.appendChild(colMin);
             panel.appendChild(gridWrap);
@@ -79,7 +88,7 @@
                 const rect = input.getBoundingClientRect();
                 panel.style.position = 'fixed';
                 panel.style.zIndex = '99999';
-                const panelH = 236, panelW = 116;
+                const panelH = 232, panelW = 116;
                 const spaceBelow = window.innerHeight - rect.bottom - 8;
                 const spaceAbove = rect.top - 8;
                 let top = rect.bottom + 6;
@@ -103,8 +112,8 @@
                     btn.type = 'button';
                     btn.dataset.val = hh;
                     btn.textContent = hh;
-                    btn.className = 'w-full py-1.5 text-center text-xs font-medium rounded-md transition cursor-pointer ' +
-                        (selHour === hh ? 'bg-blue-600 text-white font-semibold' : 'text-gray-800 hover:bg-blue-50 hover:text-blue-700');
+                    btn.className = 'w-full h-8 shrink-0 flex items-center justify-center text-xs font-medium rounded-lg transition cursor-pointer ' +
+                        (selHour === hh ? 'bg-[#faa938] text-white font-semibold shadow-2xs' : 'text-slate-700 hover:bg-amber-50 hover:text-amber-700');
                     btn.addEventListener('mousedown', (e) => {
                         e.preventDefault(); e.stopPropagation();
                         selHour = hh;
@@ -119,8 +128,8 @@
                     btn.type = 'button';
                     btn.dataset.val = mm;
                     btn.textContent = mm;
-                    btn.className = 'w-full py-1.5 text-center text-xs font-medium rounded-md transition cursor-pointer ' +
-                        (selMin === mm ? 'bg-blue-600 text-white font-semibold' : 'text-gray-800 hover:bg-blue-50 hover:text-blue-700');
+                    btn.className = 'w-full h-8 shrink-0 flex items-center justify-center text-xs font-medium rounded-lg transition cursor-pointer ' +
+                        (selMin === mm ? 'bg-[#faa938] text-white font-semibold shadow-2xs' : 'text-slate-700 hover:bg-amber-50 hover:text-amber-700');
                     btn.addEventListener('mousedown', (e) => {
                         e.preventDefault(); e.stopPropagation();
                         selMin = mm;
