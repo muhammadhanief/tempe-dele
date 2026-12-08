@@ -26,7 +26,7 @@ class AuthController extends Controller
     {
         try {
             $response = Http::withoutVerifying()
-                ->timeout(30)
+                ->timeout(6)
                 ->withBasicAuth(
                     config('services.bps_sso.client_id'),
                     config('services.bps_sso.client_secret')
@@ -56,7 +56,7 @@ class AuthController extends Controller
             if (!$token) return null;
 
             $response = Http::withoutVerifying()
-                ->timeout(30)
+                ->timeout(6)
                 ->withHeaders([
                     'Authorization' => 'Bearer ' . $token,
                     'Content-Type'  => 'application/json',
@@ -91,7 +91,7 @@ class AuthController extends Controller
         }
 
         try {
-            $response = Http::withHeaders([
+            $response = Http::timeout(12)->withHeaders([
                 'Content-Type' => 'application/json',
                 'x-api-key'    => config('services.kipapp.api_key'),
                 'Origin'       => 'https://jateng.web.bps.go.id',
@@ -126,7 +126,7 @@ class AuthController extends Controller
 
                 // Fungsi ambil timkerja
                 $getTimKerja = function ($tahun) {
-                    return Http::withHeaders([
+                    return Http::timeout(12)->withHeaders([
                         'Content-Type'  => 'application/json',
                         'Authorization' => 'Bearer ' . config('services.kipapp.token'),
                         'Origin'        => 'https://jateng.web.bps.go.id',
