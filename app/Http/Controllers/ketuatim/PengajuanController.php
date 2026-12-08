@@ -80,6 +80,7 @@ class PengajuanController extends Controller
                 'p.nama as nama_pegawai',
                 'p.nip as nip_pegawai',
                 'p.nip_lama',
+                'p.foto_url',
                 'mt.nama_tim',
                 'mt.nama_ketua',
                 DB::raw('EXISTS(

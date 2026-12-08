@@ -796,6 +796,24 @@
 
             {{-- Modal Body (Compact & Langsung Terlihat Semua Tanpa Scroll) --}}
             <div class="p-4 sm:p-5 space-y-3">
+                {{-- Info Pengaju (Foto + Nama + Tanggal/Tim) --}}
+                <div id="kPengajuCard" class="flex items-center gap-3 rounded-xl bg-slate-50 border border-slate-200 px-3 py-2">
+                    <div class="relative h-9 w-9 shrink-0">
+                        <img id="kPengajuFoto" src="" alt="" referrerpolicy="no-referrer"
+                            style="object-fit: cover; object-position: center top;"
+                            onerror="this.classList.add('hidden'); document.getElementById('kPengajuInisial')?.classList.remove('hidden');"
+                            class="hidden h-9 w-9 rounded-full object-cover object-top border border-slate-200 bg-white">
+                        <div id="kPengajuInisial"
+                            class="flex h-9 w-9 items-center justify-center rounded-full bg-amber-50 border border-amber-200 text-xs font-bold text-amber-700">
+                            -
+                        </div>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div id="kPengajuNama" class="text-xs sm:text-sm font-semibold text-slate-900 truncate">-</div>
+                        <div id="kPengajuMeta" class="text-[11px] text-slate-500 truncate">-</div>
+                    </div>
+                </div>
+
                 {{-- Status Terkunci Banner (Jika status bukan pending) --}}
                 <div id="wrapperStatusLocked" class="hidden">
                     <div id="statusLockedBanner" class="flex items-center gap-2 rounded-xl p-2.5 border text-xs font-medium">
@@ -1560,8 +1578,41 @@ function argAttr(value) {
     return JSON.stringify(value ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 }
 
+const pengajuMetaMap = @json(
+    $pengajuan->mapWithKeys(fn($p) => [
+        $p->id_transaksi => [
+            'nama' => $p->nama_pegawai ?? '-',
+            'tim'  => $p->nama_tim ?? '-',
+            'tgl'  => !empty($p->date) ? \Carbon\Carbon::parse($p->date)->locale('id')->translatedFormat('d M Y') : '',
+            'foto' => $p->foto_url ?? '',
+        ]
+    ])
+);
+
 window.openModalKeputusan = function(id, jamMulai, jamSelesai, catatan, status, uraian, hasPresensi, jamSelesaiPresensi, jamPengajuanMulai, jamPengajuanSelesai, isKabagProcessed) {
     currentId = id;
+    const meta = pengajuMetaMap[id] || {};
+    const namaPengaju = meta.nama || '-';
+    const inisial = namaPengaju.trim().split(/\s+/).slice(0, 2).map(s => s[0] || '').join('').toUpperCase() || '-';
+    const elFoto = document.getElementById('kPengajuFoto');
+    const elInisial = document.getElementById('kPengajuInisial');
+    const elNama = document.getElementById('kPengajuNama');
+    const elMeta = document.getElementById('kPengajuMeta');
+    if (elNama) elNama.textContent = namaPengaju;
+    if (elMeta) elMeta.textContent = [meta.tgl, meta.tim].filter(Boolean).join(' · ') || '-';
+    if (elInisial) elInisial.textContent = inisial;
+    if (elFoto && elInisial) {
+        if (meta.foto) {
+            elFoto.src = meta.foto;
+            elFoto.alt = namaPengaju;
+            elFoto.classList.remove('hidden');
+            elInisial.classList.add('hidden');
+        } else {
+            elFoto.src = '';
+            elFoto.classList.add('hidden');
+            elInisial.classList.remove('hidden');
+        }
+    }
     const currentStatus = status || 'pending';
     const kabagProcessed = Boolean(isKabagProcessed);
     isStatusLocked = (currentStatus === 'approved' || (currentStatus === 'rejected' && kabagProcessed));

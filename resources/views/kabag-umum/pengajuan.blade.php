@@ -1010,10 +1010,24 @@
             {{-- Modal Body (Compact & Langsung Terlihat Semua Tanpa Scroll) --}}
             <div class="p-4 sm:p-5 space-y-2.5">
                 {{-- Info Ringkas Pegawai & Tim --}}
-                <div class="rounded-xl bg-slate-50 p-2.5 border border-slate-200 text-xs space-y-1">
-                    <div class="flex items-center justify-between">
-                        <span class="text-gray-500">Pegawai: <strong class="text-gray-900 font-semibold" id="mNamaPegawai">-</strong></span>
-                        <span class="text-indigo-700 font-medium" id="mNamaTim">-</span>
+                <div class="rounded-xl bg-slate-50 p-2.5 border border-slate-200 text-xs space-y-1.5">
+                    <div class="flex items-center justify-between gap-2.5">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <div class="relative h-8 w-8 shrink-0">
+                                <img id="mPengajuFoto" src="" alt="" referrerpolicy="no-referrer"
+                                    style="object-fit: cover; object-position: center top;"
+                                    onerror="this.classList.add('hidden'); document.getElementById('mPengajuInisial')?.classList.remove('hidden');"
+                                    class="hidden h-8 w-8 rounded-full object-cover object-top border border-slate-200 bg-white">
+                                <div id="mPengajuInisial"
+                                    class="flex h-8 w-8 items-center justify-center rounded-full bg-amber-50 border border-amber-200 text-[11px] font-bold text-amber-700">
+                                    -
+                                </div>
+                            </div>
+                            <div class="min-w-0">
+                                <strong class="text-gray-900 font-semibold block truncate" id="mNamaPegawai">-</strong>
+                                <span class="text-[11px] text-indigo-700 font-medium block truncate" id="mNamaTim">-</span>
+                            </div>
+                        </div>
                     </div>
                     <div id="mWrapperNoteKetua" class="pt-1 border-t border-slate-200 hidden">
                         <span class="text-gray-500 font-semibold block text-[11px]">Catatan Ketua Tim:</span>
@@ -1301,8 +1315,33 @@ function updateCatatanKabagWajibHint() {
 // =====================
 // MODAL KEPUTUSAN KABAG
 // =====================
+const pengajuMetaMapKabag = @json(
+    $pengajuan->mapWithKeys(fn($p) => [
+        $p->id_transaksi => [
+            'foto' => $p->foto_url ?? '',
+        ]
+    ])
+);
+
 window.openModalKabag = function(id, nama, tim, jamMulai, jamSelesai, noteKetua, noteKabag, currentStatus, uraian, isBagianUmum, hasPresensi, jamSelesaiPresensi, jamPengajuanMulai, jamPengajuanSelesai) {
     currentKabagId = id;
+    const metaFoto = (pengajuMetaMapKabag[id] && pengajuMetaMapKabag[id].foto) ? pengajuMetaMapKabag[id].foto : '';
+    const inisial = (nama || '-').trim().split(/\s+/).slice(0, 2).map(s => s[0] || '').join('').toUpperCase() || '-';
+    const elFoto = document.getElementById('mPengajuFoto');
+    const elInisial = document.getElementById('mPengajuInisial');
+    if (elInisial) elInisial.textContent = inisial;
+    if (elFoto && elInisial) {
+        if (metaFoto) {
+            elFoto.src = metaFoto;
+            elFoto.alt = nama || '';
+            elFoto.classList.remove('hidden');
+            elInisial.classList.add('hidden');
+        } else {
+            elFoto.src = '';
+            elFoto.classList.add('hidden');
+            elInisial.classList.remove('hidden');
+        }
+    }
     currentStatusKabag = currentStatus || '';
     currentUraianKabag = (uraian !== undefined && uraian !== null) ? uraian : '';
     currentIsBagianUmum = Boolean(isBagianUmum);
