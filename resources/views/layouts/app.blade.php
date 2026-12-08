@@ -50,6 +50,167 @@
             const iso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
             return window.formatTanggalIndoSingkat(iso);
         };
+        window.initAjukanTimePicker = function (inputId, triggerBtnId) {
+            const input = document.getElementById(inputId);
+            const btnTrigger = document.getElementById(triggerBtnId);
+            if (!input) return null;
+            const wrap = input.closest('.relative');
+            if (!wrap) return null;
+
+            const pad2 = (n) => String(n).padStart(2, '0');
+            const panel = document.createElement('div');
+            panel.className = 'hidden rounded-xl border border-gray-200 bg-white shadow-xl p-1.5 select-none';
+            panel.style.width = '116px';
+
+            const gridWrap = document.createElement('div');
+            gridWrap.className = 'flex gap-1';
+            const colHour = document.createElement('div');
+            colHour.className = 'w-1/2 max-h-56 overflow-y-auto flex flex-col gap-0.5 pr-0.5';
+            const colMin = document.createElement('div');
+            colMin.className = 'w-1/2 max-h-56 overflow-y-auto flex flex-col gap-0.5 pl-0.5 border-l border-gray-100';
+            gridWrap.appendChild(colHour);
+            gridWrap.appendChild(colMin);
+            panel.appendChild(gridWrap);
+            document.body.appendChild(panel);
+
+            let selHour = null, selMin = null;
+
+            function positionPanel() {
+                const rect = input.getBoundingClientRect();
+                panel.style.position = 'fixed';
+                panel.style.zIndex = '99999';
+                const panelH = 236, panelW = 116;
+                const spaceBelow = window.innerHeight - rect.bottom - 8;
+                const spaceAbove = rect.top - 8;
+                let top = rect.bottom + 6;
+                if (spaceBelow < panelH && spaceAbove > spaceBelow) {
+                    top = Math.max(8, rect.top - panelH - 6);
+                }
+                let left = rect.left;
+                if (left + panelW > window.innerWidth - 8) {
+                    left = Math.max(8, window.innerWidth - panelW - 8);
+                }
+                panel.style.top = `${top}px`;
+                panel.style.left = `${left}px`;
+            }
+
+            function buildColumns() {
+                colHour.innerHTML = '';
+                colMin.innerHTML = '';
+                for (let h = 0; h < 24; h++) {
+                    const hh = pad2(h);
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.dataset.val = hh;
+                    btn.textContent = hh;
+                    btn.className = 'w-full py-1.5 text-center text-xs font-medium rounded-md transition cursor-pointer ' +
+                        (selHour === hh ? 'bg-blue-600 text-white font-semibold' : 'text-gray-800 hover:bg-blue-50 hover:text-blue-700');
+                    btn.addEventListener('mousedown', (e) => {
+                        e.preventDefault(); e.stopPropagation();
+                        selHour = hh;
+                        if (selMin === null) selMin = '00';
+                        applyTime(true);
+                    });
+                    colHour.appendChild(btn);
+                }
+                for (let m = 0; m < 60; m++) {
+                    const mm = pad2(m);
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.dataset.val = mm;
+                    btn.textContent = mm;
+                    btn.className = 'w-full py-1.5 text-center text-xs font-medium rounded-md transition cursor-pointer ' +
+                        (selMin === mm ? 'bg-blue-600 text-white font-semibold' : 'text-gray-800 hover:bg-blue-50 hover:text-blue-700');
+                    btn.addEventListener('mousedown', (e) => {
+                        e.preventDefault(); e.stopPropagation();
+                        selMin = mm;
+                        if (selHour === null) selHour = '00';
+                        applyTime(true);
+                    });
+                    colMin.appendChild(btn);
+                }
+            }
+
+            function scrollToSelected() {
+                if (selHour !== null) {
+                    const elH = colHour.querySelector(`[data-val="${selHour}"]`);
+                    if (elH) colHour.scrollTop = Math.max(0, elH.offsetTop - 56);
+                }
+                if (selMin !== null) {
+                    const elM = colMin.querySelector(`[data-val="${selMin}"]`);
+                    if (elM) colMin.scrollTop = Math.max(0, elM.offsetTop - 56);
+                }
+            }
+
+            function syncFromInput() {
+                const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec((input.value || '').trim());
+                if (match) { selHour = match[1]; selMin = match[2]; }
+                else { selHour = null; selMin = null; }
+            }
+
+            function applyTime(emitChange = true) {
+                if (selHour !== null && selMin !== null) {
+                    input.value = `${selHour}:${selMin}`;
+                    buildColumns();
+                    scrollToSelected();
+                    if (emitChange) input.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+            }
+
+            function openPanel() {
+                document.querySelectorAll('.ajukan-time-panel-open').forEach(el => {
+                    if (el !== panel) { el.classList.add('hidden'); el.classList.remove('ajukan-time-panel-open'); }
+                });
+                syncFromInput();
+                buildColumns();
+                positionPanel();
+                panel.classList.remove('hidden');
+                panel.classList.add('ajukan-time-panel-open');
+                setTimeout(scrollToSelected, 10);
+            }
+
+            function closePanel() {
+                panel.classList.add('hidden');
+                panel.classList.remove('ajukan-time-panel-open');
+            }
+
+            input.addEventListener('click', (e) => { e.stopPropagation(); openPanel(); });
+            input.addEventListener('focus', () => openPanel());
+            btnTrigger?.addEventListener('click', (e) => {
+                e.stopPropagation();
+                panel.classList.contains('hidden') ? openPanel() : closePanel();
+            });
+            input.addEventListener('input', function () {
+                const digits = this.value.replace(/\D/g, '').slice(0, 4);
+                this.value = digits.length > 2 ? `${digits.slice(0, 2)}:${digits.slice(2)}` : digits;
+                if (/^([01]\d|2[0-3]):([0-5]\d)$/.test(this.value)) {
+                    syncFromInput(); buildColumns(); scrollToSelected();
+                    if (typeof window.hitungDurasi === 'function') window.hitungDurasi();
+                }
+            });
+            input.addEventListener('blur', function () {
+                const val = this.value.trim();
+                if (val !== '' && !/^([01]\d|2[0-3]):([0-5]\d)$/.test(val)) {
+                    this.value = ''; selHour = selMin = null;
+                    if (typeof window.hitungDurasi === 'function') window.hitungDurasi();
+                }
+            });
+            document.addEventListener('click', (e) => {
+                if (!wrap.contains(e.target) && !panel.contains(e.target)) closePanel();
+            });
+            window.addEventListener('resize', () => {
+                if (!panel.classList.contains('hidden')) positionPanel();
+            });
+
+            return {
+                clear: () => { input.value = ''; selHour = selMin = null; closePanel(); },
+                setTime: (val, emit = false) => {
+                    input.value = val || ''; syncFromInput();
+                    if (emit && val) input.dispatchEvent(new Event('change', { bubbles: true }));
+                },
+                close: closePanel
+            };
+        };
         window.formatTanggalIndoLengkap = function (isoStr) {
             if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) return '';
             const bulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];

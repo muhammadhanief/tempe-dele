@@ -1130,9 +1130,16 @@
                                 <div class="grid grid-cols-2 gap-3">
                                     <div>
                                         <label for="jam_mulai" class="mb-1.5 block text-xs font-semibold text-gray-700 uppercase tracking-wider">Jam Mulai</label>
-                                        <input type="time" id="jam_mulai" name="jam_mulai" required
-                                            onclick="this.showPicker && this.showPicker()"
-                                            class="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-xs sm:text-sm text-gray-800 focus:border-[#faa938] focus:outline-none focus:ring-2 focus:ring-[#faa938]/20 transition-all cursor-pointer">
+                                        <div class="relative">
+                                            <input type="text" id="jam_mulai" name="jam_mulai" required placeholder="--:--" maxlength="5" autocomplete="off"
+                                                class="w-full rounded-xl border border-gray-300 bg-white pl-3 pr-9 py-2.5 text-xs sm:text-sm text-gray-800 placeholder:text-gray-400 focus:border-[#faa938] focus:outline-none focus:ring-2 focus:ring-[#faa938]/20 transition-all cursor-pointer">
+                                            <button type="button" id="btnTriggerJamMulai" tabindex="-1" aria-label="Pilih jam mulai"
+                                                class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500 hover:text-[#faa938] transition-colors cursor-pointer">
+                                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                                </svg>
+                                            </button>
+                                        </div>
                                         <p id="infoJamMulai" class="mt-1 hidden text-[11px] text-amber-600 font-medium">
                                             Default hari kerja: 16:01
                                         </p>
@@ -1140,9 +1147,16 @@
 
                                     <div id="wrapperJamSelesai">
                                         <label for="jam_selesai" class="mb-1.5 block text-xs font-semibold text-gray-700 uppercase tracking-wider">Jam Selesai</label>
-                                        <input type="time" id="jam_selesai" name="jam_selesai" required
-                                            onclick="this.showPicker && this.showPicker()"
-                                            class="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-xs sm:text-sm text-gray-800 focus:border-[#faa938] focus:outline-none focus:ring-2 focus:ring-[#faa938]/20 transition-all cursor-pointer">
+                                        <div class="relative">
+                                            <input type="text" id="jam_selesai" name="jam_selesai" required placeholder="--:--" maxlength="5" autocomplete="off"
+                                                class="w-full rounded-xl border border-gray-300 bg-white pl-3 pr-9 py-2.5 text-xs sm:text-sm text-gray-800 placeholder:text-gray-400 focus:border-[#faa938] focus:outline-none focus:ring-2 focus:ring-[#faa938]/20 transition-all cursor-pointer">
+                                            <button type="button" id="btnTriggerJamSelesai" tabindex="-1" aria-label="Pilih jam selesai"
+                                                class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500 hover:text-[#faa938] transition-colors cursor-pointer">
+                                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                                </svg>
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
 
@@ -2130,13 +2144,16 @@
         }
     }
 
+    const fpJamMulai = typeof initAjukanTimePicker === 'function' ? initAjukanTimePicker('jam_mulai', 'btnTriggerJamMulai') : null;
+    const fpJamSelesai = typeof initAjukanTimePicker === 'function' ? initAjukanTimePicker('jam_selesai', 'btnTriggerJamSelesai') : null;
+
     function resetFormAjukan() {
         document.getElementById('kode_tim').value = '';
         document.getElementById('approver_id').value = '';
         document.getElementById('tanggal').value = '';
         syncTanggalOverlay('');
-        document.getElementById('jam_mulai').value = '';
-        document.getElementById('jam_selesai').value = '';
+        if (fpJamMulai) fpJamMulai.clear(); else document.getElementById('jam_mulai').value = '';
+        if (fpJamSelesai) fpJamSelesai.clear(); else document.getElementById('jam_selesai').value = '';
         document.getElementById('jam_selesai')?.removeAttribute('min');
         document.getElementById('uraian').value = '';
         const elUraianCount = document.getElementById('uraianCount');
@@ -2176,6 +2193,8 @@
     window.openModalAjukan = openModalAjukan;
 
     function closeModalAjukan() {
+        fpJamMulai?.close();
+        fpJamSelesai?.close();
         modalAjukan?.classList.add('hidden');
         document.getElementById('ajukanServerErrors')?.classList.add('hidden');
         document.body.classList.remove('overflow-hidden');
@@ -2314,7 +2333,7 @@
 
             infoMulai.classList.add('hidden');
 
-            jamMulai.value = '';
+            if (fpJamMulai) fpJamMulai.clear(); else jamMulai.value = '';
             jamMulai.removeAttribute('min');
         } else if (isFriday) {
             infoHari.textContent = `📅 ${previewTgl} · Hari Jumat — jam mulai default 16:31`;
@@ -2323,7 +2342,7 @@
             infoMulai.textContent = 'Default hari Jumat: 16:31';
             infoMulai.classList.remove('hidden');
 
-            jamMulai.value = '16:31';
+            if (fpJamMulai) fpJamMulai.setTime('16:31', false); else jamMulai.value = '16:31';
             jamMulai.setAttribute('min', '16:31');
         } else {
             infoHari.textContent = `📅 ${previewTgl} · Hari kerja — jam mulai default 16:01`;
@@ -2332,11 +2351,11 @@
             infoMulai.textContent = 'Default hari kerja: 16:01';
             infoMulai.classList.remove('hidden');
 
-            jamMulai.value = '16:01';
+            if (fpJamMulai) fpJamMulai.setTime('16:01', false); else jamMulai.value = '16:01';
             jamMulai.setAttribute('min', '16:01');
         }
 
-        jamSelesai.value = '';
+        if (fpJamSelesai) fpJamSelesai.clear(); else jamSelesai.value = '';
         hitungDurasi();
     });
 
