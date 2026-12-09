@@ -40,7 +40,12 @@ return [
 
         'public' => [
             'driver' => 'local',
-            'root' => storage_path('app/public'),
+            // Kosongkan (default) untuk pengembangan lokal. Di produksi cPanel,
+            // isi dengan folder absolut di luar folder aplikasi agar TTD tidak
+            // ikut terhapus saat folder aplikasi ditimpa/dihapus.
+            // Pakai `?:` (bukan default argumen env) agar nilai kosong juga
+            // jatuh ke default, bukan menjadi path kosong.
+            'root' => env('PUBLIC_STORAGE_PATH') ?: storage_path('app/public'),
             'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
             'visibility' => 'public',
             'throw' => false,
@@ -74,7 +79,7 @@ return [
     */
 
     'links' => [
-        public_path('storage') => storage_path('app/public'),
+        public_path('storage') => env('PUBLIC_STORAGE_PATH') ?: storage_path('app/public'),
     ],
 
 ];

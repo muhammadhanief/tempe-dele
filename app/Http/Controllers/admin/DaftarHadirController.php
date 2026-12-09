@@ -189,7 +189,7 @@ class DaftarHadirController extends Controller
             $item->durasi_label = $this->labelDurasi($item->jam_mulai_disetujui, $item->jam_selesai_disetujui);
             $item->signature_src = null;
             if ($item->signature_path) {
-                $fullPath = storage_path('app/public/' . $item->signature_path);
+                $fullPath = Storage::disk('public')->path($item->signature_path);
                 if (file_exists($fullPath)) {
                     $mime = mime_content_type($fullPath) ?: 'image/png';
                     $base64 = base64_encode(file_get_contents($fullPath));

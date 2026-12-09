@@ -108,8 +108,8 @@
             <td>{{ $d->jam_pulang ?: '-' }}</td>
             <td>{{ $d->durasi_label }}</td>
             <td class="ttd">
-                @if($d->signature_path && file_exists(storage_path('app/public/' . $d->signature_path)))
-                    <img src="{{ storage_path('app/public/' . $d->signature_path) }}"
+                @if($d->signature_path && file_exists(Storage::disk('public')->path($d->signature_path)))
+                    <img src="{{ Storage::disk('public')->path($d->signature_path) }}"
                         style="height: 45px; width: auto; display: block; margin: 0 auto;">
                 @endif
             </td>
