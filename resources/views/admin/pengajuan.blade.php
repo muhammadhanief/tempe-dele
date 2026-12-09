@@ -1556,7 +1556,7 @@ function updateCatatanAdminWajibHint() {
     }
 }
 
-const pengajuMetaMap = @json(
+const pengajuMetaMap = {!! json_encode(
     $pengajuan->mapWithKeys(fn($p) => [
         $p->id_transaksi => [
             'nama' => $p->nama_pegawai ?? '-',
@@ -1565,7 +1565,7 @@ const pengajuMetaMap = @json(
             'foto' => $p->foto_url ?? '',
         ]
     ])
-);
+) !!};
 
 window.openModalKeputusan = function(id, jamMulai, jamSelesai, catatan, uraian, hasPresensi, jamSelesaiPresensi, initialStatus, jamPengajuanMulai, jamPengajuanSelesai) {
     currentId = id;

@@ -1578,7 +1578,7 @@ function argAttr(value) {
     return JSON.stringify(value ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 }
 
-const pengajuMetaMap = @json(
+const pengajuMetaMap = {!! json_encode(
     $pengajuan->mapWithKeys(fn($p) => [
         $p->id_transaksi => [
             'nama' => $p->nama_pegawai ?? '-',
@@ -1587,7 +1587,7 @@ const pengajuMetaMap = @json(
             'foto' => $p->foto_url ?? '',
         ]
     ])
-);
+) !!};
 
 window.openModalKeputusan = function(id, jamMulai, jamSelesai, catatan, status, uraian, hasPresensi, jamSelesaiPresensi, jamPengajuanMulai, jamPengajuanSelesai, isKabagProcessed) {
     currentId = id;

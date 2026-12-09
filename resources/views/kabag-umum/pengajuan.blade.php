@@ -1315,13 +1315,13 @@ function updateCatatanKabagWajibHint() {
 // =====================
 // MODAL KEPUTUSAN KABAG
 // =====================
-const pengajuMetaMapKabag = @json(
+const pengajuMetaMapKabag = {!! json_encode(
     $pengajuan->mapWithKeys(fn($p) => [
         $p->id_transaksi => [
             'foto' => $p->foto_url ?? '',
         ]
     ])
-);
+) !!};
 
 window.openModalKabag = function(id, nama, tim, jamMulai, jamSelesai, noteKetua, noteKabag, currentStatus, uraian, isBagianUmum, hasPresensi, jamSelesaiPresensi, jamPengajuanMulai, jamPengajuanSelesai) {
     currentKabagId = id;
