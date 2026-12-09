@@ -6636,5 +6636,42 @@ Menindaklanjuti masukan mentor BPS agar di dalam modal **Keputusan Lembur** lang
 * Tidak ada perubahan skema database (`foto_url` sudah tersedia di `m_pegawai`).
 * Unggah 6 berkas di atas ke peladen produksi, lalu jalankan `php artisan view:clear`.
 
+## 123. Penyimpanan Berkas TTD di Luar Folder Aplikasi (Anti-Hilang saat Deploy Timpa)
+
+### A. Latar Belakang
+Pada deploy manual ke cPanel, kebiasaan menghapus seluruh isi folder aplikasi lalu menimpanya dengan versi baru membuat **berkas tanda tangan digital (TTD) pegawai ikut terhapus**. Penyebabnya, disk publik Laravel (`public`) secara bawaan menunjuk ke dalam folder aplikasi (`storage/app/public/signatures`). TTD tersimpan sebagai berkas, bukan di database, sehingga begitu folder aplikasi dihapus, tanda tangan lama hilang dan muncul kondisi "tanda tangan tidak tersedia".
+
+Solusi mengikuti pola yang sudah dipakai pada aplikasi **Presensi Mitra PES SE2026**: berkas TTD diarahkan ke folder **di luar folder aplikasi** lewat variabel lingkungan, sehingga aman walau folder aplikasi ditimpa/dihapus.
+
+### B. Rincian Perubahan
+1. **Root disk publik dapat diatur lewat env (`config/filesystems.php`):**
+   * `'root' => env('PUBLIC_STORAGE_PATH') ?: storage_path('app/public')` pada disk `public`.
+   * Target symlink `public/storage` juga mengikuti nilai env yang sama, sehingga `php artisan storage:link` tetap mengarah ke folder yang benar.
+   * Memakai `?:` (bukan argumen default `env()`) agar nilai **kosong** pun jatuh ke default — karena di Laravel `env('X', $default)` dengan `X=` justru mengembalikan string kosong, bukan default.
+   * Jika `PUBLIC_STORAGE_PATH` **kosong** (bawaan untuk pengembangan lokal), perilaku kembali normal ke `storage/app/public` — tidak ada yang berubah di lokal.
+2. **Penyelarasan titik baca TTD agar mengikuti konfigurasi disk (bukan path hardcoded):**
+   * `app/Http/Controllers/admin/DaftarHadirController.php` → `Storage::disk('public')->path($item->signature_path)`.
+   * `resources/views/dokumen/daftar_hadir.blade.php` → `Storage::disk('public')->path($d->signature_path)`.
+   * Titik baca lain di `resources/views/admin/daftar_hadir.blade.php` sudah memakai `Storage::url()` sehingga otomatis mengikuti.
+3. **Contoh isi `.env` produksi:**
+   ```env
+   # kosong = default lokal (storage/app/public)
+   # produksi:
+   PUBLIC_STORAGE_PATH=/home/<user>/lembur-data/public
+   ```
+
+### C. Daftar Berkas yang Diperbarui
+| No | File | Keterangan Perubahan |
+| :---: | :--- | :--- |
+| 1 | `config/filesystems.php` | Root disk `public` dan target symlink `public/storage` dibaca dari `env('PUBLIC_STORAGE_PATH') ?: storage_path('app/public')`. |
+| 2 | `app/Http/Controllers/admin/DaftarHadirController.php` | Path TTD memakai `Storage::disk('public')->path(...)` alih-alih `storage_path('app/public/...')`. |
+| 3 | `resources/views/dokumen/daftar_hadir.blade.php` | Path TTD memakai `Storage::disk('public')->path(...)`. |
+| 4 | `.env.example` | Menambahkan dokumentasi variabel `PUBLIC_STORAGE_PATH` (default kosong). |
+
+### D. Catatan Deploy
+* Tidak ada perubahan skema database.
+* Di server: set `PUBLIC_STORAGE_PATH` di `.env`, pindahkan berkas `signatures/` lama ke folder baru (sekali saja), lalu jalankan `php artisan storage:link` dan `php artisan optimize:clear`.
+* Detail langkah lengkap ada di `PANDUAN_DEPLOY_SERVER.md` Bagian 2 Skenario C dan Bagian 3.
+
 
 

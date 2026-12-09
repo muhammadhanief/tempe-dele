@@ -420,6 +420,37 @@ Jika melakukan unggah manual tanpa Git, **pastikan berkas-berkas baru dan pentin
 286. 📄 **`resources/views/admin/manajemen_user.blade.php`** *(Seksi 119: Menampilkan foto pegawai dari `foto_url` pada kartu Pejabat Kedinasan Aktif (Kabag Umum & PPK), tabel Admin Lembur, tabel Super Administrator, serta modal interaktif pergantian pejabat dengan graceful onerror fallback)*.
 287. 📄 **`resources/views/partials/navbar.blade.php`** *(Seksi 119: Menampilkan foto profil pegawai yang sedang login pada tombol avatar navbar dan dropdown profil menu dengan graceful onerror fallback)*.
 288. 📄 **`resources/views/profile.blade.php`** *(Seksi 119: Menampilkan foto profil pegawai pada kartu identitas profil pengguna dengan graceful fallback. Setelah berkas diunggah, jalankan `php artisan view:clear`)*.
+289. 📄 **`config/filesystems.php`** *(Seksi 123: root disk `public` dan target symlink `public/storage` dibaca dari `env('PUBLIC_STORAGE_PATH') ?: storage_path('app/public')` agar berkas TTD dapat diletakkan di luar folder aplikasi. Setelah diunggah, jalankan `php artisan config:clear`)*.
+290. 📄 **`app/Http/Controllers/admin/DaftarHadirController.php`** *(Seksi 123: path TTD memakai `Storage::disk('public')->path(...)`)*.
+291. 📄 **`resources/views/dokumen/daftar_hadir.blade.php`** *(Seksi 123: path TTD memakai `Storage::disk('public')->path(...)`. Setelah diunggah, jalankan `php artisan view:clear`)*.
+
+### Skenario C: Keselamatan Berkas TTD & Storage (WAJIB — Anti-Hilang)
+
+Berkas TTD pegawai disimpan sebagai berkas di disk publik (`signatures/`), **bukan** di database. Apabila folder aplikasi dihapus lalu ditimpa dengan versi baru, TTD ikut terhapus dan halaman menampilkan tanda tangan yang hilang. Karena itu:
+
+1. **JANGAN menghapus folder aplikasi saat update.** Cukup timpa berkas (`git pull`, atau unggah menimpa lewat File Manager/FTP). Jangan hapus seluruh folder lalu unggah ulang. Yang paling fatal ikut terhapus bila folder dihapus: `.env`, `vendor/`, `storage/`, dan symlink `public/storage`.
+2. **Arahkan TTD ke folder di luar aplikasi** lewat `.env` (lihat Bagian 3):
+   ```env
+   PUBLIC_STORAGE_PATH=/home/<user>/lembur-data/public
+   ```
+   Jika variabel ini dikosongkan, TTD kembali tersimpan di dalam `storage/app/public` (rawan ikut terhapus).
+3. **Pindahkan TTD lama satu kali saja** (hanya jika sebelumnya masih berada di dalam folder aplikasi):
+   ```bash
+   mkdir -p /home/<user>/lembur-data/public
+   mv /home/<user>/lembur/storage/app/public/signatures /home/<user>/lembur-data/public/
+   ```
+4. **Buat ulang symlink publik** (wajib setelah unggah manual, karena `public/storage` tidak ikut terunggah):
+   ```bash
+   php artisan storage:link
+   ```
+5. **Bersihkan cache konfigurasi** agar path baru terbaca:
+   ```bash
+   php artisan config:clear
+   php artisan view:clear
+   ```
+
+> [!CAUTION]
+> Setelah `PUBLIC_STORAGE_PATH` diisi, langkah `php artisan storage:link` **wajib** dijalankan ulang, jika tidak berkas TTD tidak akan tampil. Berkas TTD di folder baru sebaiknya juga **ikut dibackup** rutin.
 
 ---
 
@@ -442,6 +473,11 @@ Pastikan file `.env` di server produksi:
    CACHE_STORE=file
    ```
 5. Nilai yang mengandung karakter khusus (`!`, `]`, `)`, `#`, `$`, spasi) dibungkus kutip tunggal, misalnya `DB_PASSWORD='...'`.
+6. Menyimpan berkas TTD di **luar folder aplikasi** agar aman dari deploy timpa/hapus (lihat Bagian 2 Skenario C). Biarkan kosong untuk lokal; isi path absolut di produksi:
+   ```env
+   # contoh produksi:
+   PUBLIC_STORAGE_PATH=/home/<user>/lembur-data/public
+   ```
 
 > [!NOTE]
 > **Mekanisme Keamanan Otomatis:**  
@@ -513,6 +549,12 @@ Pastikan di database server produksi pada tabel `m_pejabat`:
 ## ✅ 7. Checklist Verifikasi Akhir (Sanity Check & Security Test)
 
 Lakukan pengujian cepat setelah proses deploy selesai untuk memastikan semuanya berjalan normal:
+
+### 🖊️ Uji Keselamatan TTD & Storage (Seksi 123)
+- [ ] Pastikan `PUBLIC_STORAGE_PATH` sudah terisi di `.env` server dan `php artisan storage:link` sudah dijalankan.
+- [ ] Buat satu pengajuan lembur baru dengan tanda tangan digital, lalu cek TTD tampil di **Daftar Hadir Admin**, **unduhan PDF**, dan **Laporan**.
+- [ ] Pastikan TTD lama (sebelum deploy) tetap muncul — bukti berkas sudah berada di luar folder aplikasi.
+- [ ] Uji update dengan cara **menimpa** berkas (bukan menghapus folder aplikasi), lalu pastikan TTD tidak hilang.
 
 ### A. Uji Tampilan & Keamanan
 - [ ] Buka halaman login di browser: pastikan panel auto-login testing **tidak muncul** di layar.
