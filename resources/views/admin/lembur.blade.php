@@ -891,7 +891,9 @@
             </div>
 
             {{-- Form Body (2-Kolom Desktop Zero-Scroll) --}}
-            <form id="formAjukan" action="{{ route('admin.lembur.store') }}" method="POST"
+            {{-- multipart wajib: tanda tangan base64 membuat body >16 KB, dan body urlencoded
+                 sebesar itu dibuang oleh WAF server produksi sehingga _token hilang (419). --}}
+            <form id="formAjukan" action="{{ route('admin.lembur.store') }}" method="POST" enctype="multipart/form-data"
                 class="flex flex-col flex-1 overflow-hidden">
                 @csrf
 
