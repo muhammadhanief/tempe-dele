@@ -439,10 +439,19 @@ Berkas TTD pegawai disimpan sebagai berkas di disk publik (`signatures/`), **buk
    mkdir -p /home/<user>/lembur-data/public
    mv /home/<user>/lembur/storage/app/public/signatures /home/<user>/lembur-data/public/
    ```
-4. **Buat ulang symlink publik** (wajib setelah unggah manual, karena `public/storage` tidak ikut terunggah):
+4. **Buat ulang symlink publik** (wajib setelah unggah manual, karena `public/storage` tidak ikut terunggah).
+
+   Jika document root domain memang folder `public/` aplikasi:
    ```bash
    php artisan storage:link
    ```
+
+   Jika document root terpisah dari folder aplikasi (pola cPanel: aplikasi di `/home/<user>/lembur`, docroot di `/home/<user>/public_html`), `php artisan storage:link` menaruh link di `lembur/public/storage` yang **tidak pernah dilayani web**. Buat symlink langsung di docroot:
+   ```bash
+   ln -sfn /home/<user>/lembur-data/public /home/<user>/public_html/storage
+   ls -ld /home/<user>/public_html/storage
+   ```
+   Ciri docroot terpisah: `public_html/index.php` memuat `__DIR__.'/../lembur/bootstrap/app.php'`, dan `readlink -f public_html` tidak menunjuk ke `lembur/public`.
 5. **Bersihkan cache konfigurasi** agar path baru terbaca:
    ```bash
    php artisan config:clear
@@ -551,7 +560,7 @@ Pastikan di database server produksi pada tabel `m_pejabat`:
 Lakukan pengujian cepat setelah proses deploy selesai untuk memastikan semuanya berjalan normal:
 
 ### 🖊️ Uji Keselamatan TTD & Storage (Seksi 123)
-- [ ] Pastikan `PUBLIC_STORAGE_PATH` sudah terisi di `.env` server dan `php artisan storage:link` sudah dijalankan.
+- [ ] Pastikan `PUBLIC_STORAGE_PATH` sudah terisi di `.env` server dan symlink `storage` ada **di document root yang benar** (`public_html/storage` bila docroot terpisah dari folder aplikasi), lalu buka `https://<domain>/storage/<berkas>` dan pastikan bukan 404.
 - [ ] Buat satu pengajuan lembur baru dengan tanda tangan digital, lalu cek TTD tampil di **Daftar Hadir Admin**, **unduhan PDF**, dan **Laporan**.
 - [ ] Pastikan TTD lama (sebelum deploy) tetap muncul — bukti berkas sudah berada di luar folder aplikasi.
 - [ ] Uji update dengan cara **menimpa** berkas (bukan menghapus folder aplikasi), lalu pastikan TTD tidak hilang.

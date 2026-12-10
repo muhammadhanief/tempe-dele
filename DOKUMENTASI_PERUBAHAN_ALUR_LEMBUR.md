@@ -6673,5 +6673,26 @@ Solusi mengikuti pola yang sudah dipakai pada aplikasi **Presensi Mitra PES SE20
 * Di server: set `PUBLIC_STORAGE_PATH` di `.env`, pindahkan berkas `signatures/` lama ke folder baru (sekali saja), lalu jalankan `php artisan storage:link` dan `php artisan optimize:clear`.
 * Detail langkah lengkap ada di `PANDUAN_DEPLOY_SERVER.md` Bagian 2 Skenario C dan Bagian 3.
 
+### E. Catatan Khusus Server Produksi: Document Root cPanel Terpisah
+Di server BPS Jateng, folder aplikasi dan document root **tidak sama**:
+
+```
+/home/lemburwe/public_html   <- document root (index.php menunjuk ke ../lembur)
+/home/lemburwe/lembur        <- aplikasi Laravel (app/, config/, resources/, storage/, vendor/)
+```
+
+Akibatnya `php artisan storage:link` membuat symlink di `lembur/public/storage` — folder yang **tidak pernah dilayani web**, karena `public_path()` Laravel selalu `<folder aplikasi>/public`. Gejalanya: `/storage/...` selalu 404 (jatuh ke `index.php`), walau `storage:link` sukses.
+
+Perbaikan: buat symlink langsung di document root.
+
+```bash
+ln -sfn /home/lemburwe/lembur-data/public /home/lemburwe/public_html/storage
+ls -ld /home/lemburwe/public_html/storage     # harus menunjuk ke lembur-data/public
+```
+
+Verifikasi: taruh berkas uji di `/home/lemburwe/lembur-data/public/uji.txt`, lalu buka `https://lembur.web.bps.go.id/storage/uji.txt` — harus tampil isinya, bukan 404. Hapus kembali berkas uji setelah selesai.
+
+Catatan: `Storage::url()` menghasilkan `APP_URL + '/storage'`, jadi selama symlink di document root benar, seluruh tautan TTD ikut berfungsi tanpa perubahan kode.
+
 
 
