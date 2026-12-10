@@ -83,6 +83,7 @@ class DaftarHadirController extends Controller
         foreach ($daftarHadir as $item) {
             $item->durasi_label = $this->labelDurasi($item->jam_mulai_disetujui, $item->jam_selesai_disetujui);
         }
+        $this->lampirkanTtd($daftarHadir);
         $tanggalLabel = \Carbon\Carbon::parse($tanggal)->translatedFormat('d/m/Y');
         $namaTim      = $request->filled('tim')
             ? DB::table('m_tim')->where('kode_tim', $request->tim)->value('nama_tim') ?? ''
@@ -117,6 +118,29 @@ class DaftarHadirController extends Controller
         $labelJenis = $jenis === 'pns' ? 'PNS' : 'PPPK';
 
         return $pdf->download('Daftar_Hadir_' . $labelJenis . '_' . $tanggal . '.pdf');
+    }
+
+    /**
+     * Ubah berkas TTD menjadi data URI agar tidak perlu akses berkas saat rendering.
+     * DomPDF membatasi pembacaan berkas ke folder aplikasi (chroot = base_path()),
+     * sedangkan TTD produksi berada di luar folder aplikasi lewat PUBLIC_STORAGE_PATH.
+     */
+    private function lampirkanTtd($daftarHadir)
+    {
+        foreach ($daftarHadir as $item) {
+            $item->signature_src = null;
+            if (!$item->signature_path) {
+                continue;
+            }
+            $fullPath = Storage::disk('public')->path($item->signature_path);
+            if (!is_file($fullPath)) {
+                continue;
+            }
+            $mime = mime_content_type($fullPath) ?: 'image/png';
+            $item->signature_src = "data:{$mime};base64," . base64_encode(file_get_contents($fullPath));
+        }
+
+        return $daftarHadir;
     }
 
     /**
@@ -187,16 +211,8 @@ class DaftarHadirController extends Controller
         // Siapkan signature dalam format data URI Base64 agar dapat di-render langsung di browser print
         foreach ($daftarHadir as $item) {
             $item->durasi_label = $this->labelDurasi($item->jam_mulai_disetujui, $item->jam_selesai_disetujui);
-            $item->signature_src = null;
-            if ($item->signature_path) {
-                $fullPath = Storage::disk('public')->path($item->signature_path);
-                if (file_exists($fullPath)) {
-                    $mime = mime_content_type($fullPath) ?: 'image/png';
-                    $base64 = base64_encode(file_get_contents($fullPath));
-                    $item->signature_src = "data:{$mime};base64,{$base64}";
-                }
-            }
         }
+        $this->lampirkanTtd($daftarHadir);
 
         $kbu = null;
         if ($request->filled('kbu') || $request->filled('kbu_id') || $request->filled('id_kbu')) {
