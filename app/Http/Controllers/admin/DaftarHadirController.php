@@ -5,6 +5,7 @@ namespace App\Http\Controllers\admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
 class DaftarHadirController extends Controller
@@ -110,6 +111,8 @@ class DaftarHadirController extends Controller
             $kbu = DB::table('m_pejabat')->where('jabatan', 'Kepala Bagian Umum')->where('status', 'aktif')->orderByDesc('tahun')->first();
         }
 
+        $this->pastikanTempDirDomPdf();
+
         $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView(
             'dokumen.daftar_hadir',
             compact('daftarHadir', 'tanggalLabel', 'namaTim', 'kbu')
@@ -117,7 +120,34 @@ class DaftarHadirController extends Controller
 
         $labelJenis = $jenis === 'pns' ? 'PNS' : 'PPPK';
 
-        return $pdf->download('Daftar_Hadir_' . $labelJenis . '_' . $tanggal . '.pdf');
+        $response = $pdf->download('Daftar_Hadir_' . $labelJenis . '_' . $tanggal . '.pdf');
+        $this->catatPeringatanDomPdf('Daftar Hadir ' . $labelJenis . ' ' . $tanggal);
+
+        return $response;
+    }
+
+    /**
+     * DomPDF membuat berkas sementara untuk gambar data URI (TTD). Server produksi
+     * tidak bisa memakai /tmp, jadi folder ini harus ada sebelum render.
+     */
+    private function pastikanTempDirDomPdf(): void
+    {
+        $dir = storage_path('app/dompdf');
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0775, true);
+        }
+    }
+
+    /**
+     * Peringatan DomPDF hanya tersimpan di variabel global, jadi kegagalan TTD
+     * tidak terlihat tanpa dicatat ke log.
+     */
+    private function catatPeringatanDomPdf(string $konteks): void
+    {
+        $warnings = $GLOBALS['_dompdf_warnings'] ?? [];
+        if (!empty($warnings)) {
+            Log::warning('DomPDF: ' . $konteks . ' -> ' . implode(' | ', $warnings));
+        }
     }
 
     /**

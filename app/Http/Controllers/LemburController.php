@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Storage;
 
@@ -358,7 +359,14 @@ class LemburController extends Controller
         $signatureRaw = str_replace(' ', '+', $signatureRaw);
         $fileName     = 'signatures/' . $idTransaksi . '_' . $nip . '.png';
 
-        Storage::disk('public')->put($fileName, base64_decode($signatureRaw));
+        if (!Storage::disk('public')->put($fileName, base64_decode($signatureRaw))) {
+            DB::table('t_transaksi')->where('id_transaksi', $idTransaksi)->delete();
+            Log::error('TTD gagal disimpan', ['path' => $fileName, 'nip' => $nip]);
+
+            return back()->withErrors([
+                'signature' => 'Tanda tangan gagal disimpan di server. Silakan kirim ulang pengajuan.',
+            ])->withInput($request->except('signature'));
+        }
 
         DB::table('t_transaksi')
             ->where('id_transaksi', $idTransaksi)

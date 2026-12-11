@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Traits\KoreksiLembur;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Carbon\Carbon;
 use App\Exports\LemburExport;
@@ -300,10 +301,17 @@ class LemburController extends Controller
 
         $fileName = 'signatures/' . $idTransaksi . '_' . $nip . '.png';
 
-        Storage::disk('public')->put(
+        if (!Storage::disk('public')->put(
             $fileName,
             base64_decode($signatureRaw)
-        );
+        )) {
+            DB::table('t_transaksi')->where('id_transaksi', $idTransaksi)->delete();
+            Log::error('TTD gagal disimpan', ['path' => $fileName, 'nip' => $nip]);
+
+            return back()->withErrors([
+                'signature' => 'Tanda tangan gagal disimpan di server. Silakan kirim ulang pengajuan.',
+            ])->withInput($request->except('signature'));
+        }
 
         DB::table('t_transaksi')
             ->where('id_transaksi', $idTransaksi)
