@@ -423,6 +423,9 @@ Jika melakukan unggah manual tanpa Git, **pastikan berkas-berkas baru dan pentin
 289. 📄 **`config/filesystems.php`** *(Seksi 123: root disk `public` dan target symlink `public/storage` dibaca dari `env('PUBLIC_STORAGE_PATH') ?: storage_path('app/public')` agar berkas TTD dapat diletakkan di luar folder aplikasi. Setelah diunggah, jalankan `php artisan config:clear`)*.
 290. 📄 **`app/Http/Controllers/admin/DaftarHadirController.php`** *(Seksi 123: path TTD memakai `Storage::disk('public')->path(...)`)*.
 291. 📄 **`resources/views/dokumen/daftar_hadir.blade.php`** *(Seksi 123: path TTD memakai `Storage::disk('public')->path(...)`. Setelah diunggah, jalankan `php artisan view:clear`)*.
+292. 📄 **`app/Http/Controllers/admin/DaftarHadirController.php`** *(Seksi 124: memastikan `storage/app/dompdf` ada sebelum render PDF dan mencatat peringatan DomPDF ke log saat mengunduh Daftar Hadir)*.
+293. 📄 **`app/Http/Controllers/LemburController.php`** & **`app/Http/Controllers/admin/LemburController.php`** *(Seksi 124: kegagalan simpan berkas TTD sekarang diperiksa; baris transaksi dibatalkan dan kesalahan dicatat agar tidak ada pengajuan tanpa TTD)*.
+294. 📄 **`app/Http/Controllers/admin/PresensiUploadController.php`** *(Seksi 124: pemrosesan presensi memakai `memory_limit 512M`, `set_time_limit(300)`, dan pembacaan data-only agar berkas besar tidak kehabisan memori/waktu)*.
 
 ### Skenario C: Keselamatan Berkas TTD & Storage (WAJIB — Anti-Hilang)
 
@@ -2130,3 +2133,17 @@ Lakukan pengujian cepat setelah proses deploy selesai untuk memastikan semuanya 
 - [ ] **Modal Keputusan Lembur (`/admin/pengajuan`, `/ketua-tim/pengajuan`, `/kabag-umum/pengajuan`):**
   - Buka modal Keputusan Lembur pada salah satu pengajuan (baik dari tabel maupun linimasa).
   - Verifikasi: di bagian atas modal tampil kartu pengaju berisi **foto profil pegawai** (atau inisial huruf jika `foto_url` kosong), **nama lengkap pegawai**, serta **tanggal & tim**.
+
+### DM. Uji Ketahanan TTD & Unggah Presensi (Seksi 124)
+- [ ] **PDF Daftar Hadir dengan TTD:**
+  - Pastikan `storage/app/dompdf` ada dan dapat ditulis (`ls -ld storage/app/dompdf`).
+  - Buka `/admin/daftar-hadir`, pilih tanggal yang punya pengajuan disetujui, lalu klik unduh PDF.
+  - Verifikasi: TTD tampil di PDF, dan `storage/logs/laravel.log` **tidak** memuat baris baru `DomPDF: Daftar Hadir ... Unable to create temporary image`.
+  - Uji ketahanan: ganti nama folder sementara (`mv storage/app/dompdf storage/app/dompdf.bak`), unduh PDF lagi, lalu pastikan folder `storage/app/dompdf` terbentuk otomatis dan TTD tetap tampil. Hapus folder `.bak` setelah selesai.
+- [ ] **Penyimpanan TTD gagal (uji di staging, bukan produksi):**
+  - Cabut izin tulis folder `signatures` pada `PUBLIC_STORAGE_PATH`, lalu kirim pengajuan lembur.
+  - Verifikasi: muncul pesan "Tanda tangan gagal disimpan di server...", tidak ada baris baru di `t_transaksi`, dan log memuat `TTD gagal disimpan`. Kembalikan izin tulis setelah uji.
+- [ ] **Unggah presensi besar:**
+  - Unggah berkas presensi bulanan di `/admin/presensi`.
+  - Verifikasi: progres berjalan sampai 100%, muncul pesan hijau "Upload berhasil! ...", tidak ada 500/timeout, dan folder `storage/app/private/unggahan` kosong setelah proses selesai.
+  - Jika muncul "Gagal memproses file: ...", periksa `storage/logs/laravel.log`; batas memori kini 512M dan waktu 300 detik.

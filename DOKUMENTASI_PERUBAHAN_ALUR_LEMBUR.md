@@ -6694,5 +6694,37 @@ Verifikasi: taruh berkas uji di `/home/lemburwe/lembur-data/public/uji.txt`, lal
 
 Catatan: `Storage::url()` menghasilkan `APP_URL + '/storage'`, jadi selama symlink di document root benar, seluruh tautan TTD ikut berfungsi tanpa perubahan kode.
 
+## 124. Audit Ketahanan Request & Berkas: Guard Temp DomPDF Daftar Hadir, Verifikasi Simpan TTD, dan Batas Memori Unggah Presensi
 
+### A. Latar Belakang
+Setelah perbaikan 419 dan TTD, dilakukan audit menyeluruh pada semua titik kirim data (form, `fetch` JSON, unggahan), pembacaan/penulisan berkas, serta proses berat. Tujuannya menemukan kegagalan senyap sebelum terjadi di server produksi, terutama yang berkaitan dengan TTD dan unggahan presensi.
 
+Hasil audit:
+* Semua form besar sudah `multipart/form-data` atau mengirim `X-CSRF-TOKEN` di header, sehingga tidak ada lagi jalur 419 akibat body terpotong.
+* Unggahan presensi sudah terpotong adaptif (32 KB, turun sampai 1 KB) dan lolos batas JSON server.
+* Ditemukan tiga titik yang perlu diperkuat: folder temp DomPDF untuk PDF Daftar Hadir, hasil penulisan berkas TTD yang tidak diperiksa, dan pemrosesan berkas presensi besar tanpa batas memori/waktu.
+
+### B. Rincian Perubahan
+1. **`app/Http/Controllers/admin/DaftarHadirController.php`**
+   * Menambahkan `pastikanTempDirDomPdf()` sebelum render PDF dan `catatPeringatanDomPdf()` setelah render.
+   * Alasan: DomPDF membuat berkas sementara lewat `tempnam()` untuk gambar **data URI** (TTD). Bila `storage/app/dompdf` hilang saat deploy, TTD bisa tidak muncul tanpa pesan. Peringatan DomPDF sekarang dicatat ke `storage/logs/laravel.log` dengan awalan `DomPDF:`.
+2. **`app/Http/Controllers/LemburController.php` & `app/Http/Controllers/admin/LemburController.php`**
+   * Hasil `Storage::disk('public')->put()` untuk TTD sekarang diperiksa.
+   * Jika penyimpanan gagal: baris `t_transaksi` yang baru dibuat dihapus, kejadian dicatat sebagai `TTD gagal disimpan`, dan pengguna menerima pesan untuk mengirim ulang. Input `signature` tidak disimpan di old input agar sesi tidak membengkak.
+3. **`app/Http/Controllers/admin/PresensiUploadController.php`**
+   * `prosesBerkas()` menaikkan `memory_limit` ke 512M dan `set_time_limit(300)`.
+   * Berkas dibaca dengan `setReadDataOnly(true)` agar pemakaian memori lebih kecil.
+
+### C. Daftar Berkas yang Diperbarui
+| No | File | Keterangan Perubahan |
+| :---: | :--- | :--- |
+| 1 | `app/Http/Controllers/admin/DaftarHadirController.php` | Guard folder temp DomPDF + log peringatan saat unduh PDF Daftar Hadir. |
+| 2 | `app/Http/Controllers/LemburController.php` | Cek hasil simpan TTD, batalkan baris transaksi bila gagal, log error. |
+| 3 | `app/Http/Controllers/admin/LemburController.php` | Sama seperti nomor 2 untuk pengajuan oleh Admin. |
+| 4 | `app/Http/Controllers/admin/PresensiUploadController.php` | Batas memori/waktu pemrosesan presensi dan pembacaan data-only. |
+
+### D. Catatan Deploy
+* Tidak ada perubahan skema database.
+* Tidak ada perubahan tampilan, jadi `php artisan view:clear` tidak wajib. Cukup unggah empat controller di atas (atau `git pull`), lalu `php artisan optimize:clear` bila ada cache config.
+* Pastikan `storage/app/dompdf` ada dan dapat ditulis. Folder ini sekarang dibuat otomatis saat PDF Daftar Hadir diunduh, tetapi izin tulis folder `storage` tetap harus benar.
+* Sisa rekomendasi audit yang **belum** dikerjakan (menunggu keputusan): batas `max` untuk kolom catatan, `set_time_limit` untuk PDF laporan/SPKL, dan pengecekan tipe kolom `t_dokumen.file_blob` di server.
