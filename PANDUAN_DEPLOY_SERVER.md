@@ -510,7 +510,18 @@ Aplikasi menggunakan Vite untuk mem-bundle aset CSS dan JavaScript (TailwindCSS)
   Cukup jalankan `git pull`, aset tampilan langsung sinkron 100%.
 
 * **Jika Unggah Manual (File Manager cPanel / FTP)**:
-  Unggah folder `public/build/` dari komputer lokal ke direktori `public/build/` di cPanel server.
+  Unggah folder `public/build/` dari komputer lokal ke direktori `public/build/` di cPanel server (harus ada `public/build/manifest.json`).
+
+> [!CAUTION]
+> **Document root terpisah (pola cPanel BPS Jateng).** Laravel membaca `lembur/public/build/manifest.json`, tetapi browser mengambil `/build/assets/...` dari document root. Jadi folder `build` harus ada di **dua tempat**:
+> ```bash
+> # manifest untuk Laravel
+> ls -l /home/<user>/lembur/public/build/manifest.json
+> # aset untuk browser
+> mkdir -p /home/<user>/public_html/build
+> cp -a /home/<user>/lembur/public/build/. /home/<user>/public_html/build/
+> ```
+> Jika `lembur/public/build/manifest.json` hilang, semua halaman tampil `500` dengan pesan `ViteManifestNotFoundException: Vite manifest not found at: .../public/build/manifest.json`. Ini sering terjadi pada deploy zip yang tidak menyertakan folder `public/build`.
 
 ---
 
@@ -2147,3 +2158,15 @@ Lakukan pengujian cepat setelah proses deploy selesai untuk memastikan semuanya 
   - Unggah berkas presensi bulanan di `/admin/presensi`.
   - Verifikasi: progres berjalan sampai 100%, muncul pesan hijau "Upload berhasil! ...", tidak ada 500/timeout, dan folder `storage/app/private/unggahan` kosong setelah proses selesai.
   - Jika muncul "Gagal memproses file: ...", periksa `storage/logs/laravel.log`; batas memori kini 512M dan waktu 300 detik.
+
+### DN. Uji Aset Frontend Setelah Deploy Zip (Error 500 Vite Manifest)
+- [ ] **Berkas manifest ada:**
+  ```bash
+  ls -l ~/lembur/public/build/manifest.json
+  ls -l ~/public_html/build/assets/
+  ```
+  Verifikasi: `manifest.json` ada dan folder `public_html/build/assets` berisi berkas CSS/JS.
+- [ ] **Halaman login terbuka:**
+  Buka `https://lembur.web.bps.go.id/login`. Verifikasi: status `200`, halaman tampil normal, dan Console browser tidak menampilkan 404 untuk `/build/assets/...`.
+- [ ] **Jika muncul `ViteManifestNotFoundException`:** unggah ulang folder `public/build` ke `lembur/public/build`, lalu salin ke `public_html/build` dengan perintah di Bagian 4. Jalankan `php artisan view:clear` (pakai binary PHP yang benar, mis. `/opt/cpanel/ea-php84/root/usr/bin/php artisan view:clear`).
+- [ ] **Kembalikan `APP_DEBUG=false`** di `~/lembur/.env` setelah diagnosa selesai, agar halaman error tidak membocorkan detail server.

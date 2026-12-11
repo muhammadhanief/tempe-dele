@@ -6728,3 +6728,31 @@ Hasil audit:
 * Tidak ada perubahan tampilan, jadi `php artisan view:clear` tidak wajib. Cukup unggah empat controller di atas (atau `git pull`), lalu `php artisan optimize:clear` bila ada cache config.
 * Pastikan `storage/app/dompdf` ada dan dapat ditulis. Folder ini sekarang dibuat otomatis saat PDF Daftar Hadir diunduh, tetapi izin tulis folder `storage` tetap harus benar.
 * Sisa rekomendasi audit yang **belum** dikerjakan (menunggu keputusan): batas `max` untuk kolom catatan, `set_time_limit` untuk PDF laporan/SPKL, dan pengecekan tipe kolom `t_dokumen.file_blob` di server.
+
+## 125. Pemulihan Halaman 500 Pasca Deploy Zip: Vite Manifest Hilang
+
+### A. Gejala
+Setelah folder aplikasi diunggah ulang lewat zip, seluruh halaman (`/`, `/login`, dashboard) menampilkan `Server Error` 500. Set-cookie sesi tetap muncul, jadi `.env`, `APP_KEY`, dan `vendor/` terbaca.
+
+### B. Diagnosis
+Dua error berbeda muncul dan sempat tertukar:
+1. `Call to undefined function Illuminate\Support\mb_split()` di `Str.php:1722`. Ini terjadi pada perintah `php artisan` di terminal, bukan di web. PHP web (`fpm-fcgi`, 8.4.28) terbukti punya `mbstring` dan `mb_split` lewat file `cek-web.php`.
+2. Error sebenarnya di web: `ViteManifestNotFoundException: Vite manifest not found at /home/lemburwe/lembur/public/build/manifest.json`. Folder `public/build` tidak ikut terunggah pada deploy zip, sehingga `@vite(...)` gagal membaca manifest dan semua halaman 500. Error `highlight_file()` hanya efek samping `APP_DEBUG=true` saat menampilkan trace, bukan masalah utama.
+
+### C. Perbaikan
+1. Unggah folder `public/build` dari lokal ke `lembur/public/build` (harus ada `manifest.json`).
+2. Salin juga ke document root agar browser bisa memuat aset:
+   ```bash
+   mkdir -p ~/public_html/build
+   cp -a ~/lembur/public/build/. ~/public_html/build/
+   ```
+3. Kembalikan `APP_DEBUG=false` di `.env`.
+4. Bersihkan cache dengan binary PHP yang benar:
+   ```bash
+   /opt/cpanel/ea-php84/root/usr/bin/php artisan view:clear
+   ```
+
+### D. Catatan
+* `public/build` sudah dilacak Git, jadi `git pull` di server tidak akan kehilangan aset ini. Deploy zip harus memastikan folder tersebut ikut.
+* Panduan lengkap ada di `PANDUAN_DEPLOY_SERVER.md` Bagian 4 dan checklist DN.
+* `disable_functions` server memuat `exec,passthru,shell_exec,system`; `highlight_file` hanya dipakai Symfony saat `APP_DEBUG=true`, jadi biarkan `APP_DEBUG=false` di produksi.
