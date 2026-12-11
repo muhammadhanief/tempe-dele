@@ -225,8 +225,14 @@ class PresensiUploadController extends Controller
      */
     private function prosesBerkas(string $pathBerkas, string $namaAsli, Request $request)
     {
+        // Berkas bulanan bisa besar; batas default PHP sering habis sebelum proses selesai.
+        @ini_set('memory_limit', '512M');
+        @set_time_limit(300);
+
         try {
-            $spreadsheet = IOFactory::load($pathBerkas);
+            $reader = IOFactory::createReaderForFile($pathBerkas);
+            $reader->setReadDataOnly(true);
+            $spreadsheet = $reader->load($pathBerkas);
             $sheet       = $spreadsheet->getActiveSheet();
             $rows        = $sheet->toArray();
 
