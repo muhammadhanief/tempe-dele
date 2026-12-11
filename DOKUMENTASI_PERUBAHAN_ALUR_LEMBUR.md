@@ -6754,5 +6754,6 @@ Dua error berbeda muncul dan sempat tertukar:
 
 ### D. Catatan
 * `public/build` sudah dilacak Git, jadi `git pull` di server tidak akan kehilangan aset ini. Deploy zip harus memastikan folder tersebut ikut.
+* Di server dengan document root terpisah, seluruh isi `public` diletakkan di `public_html` sehingga `lembur/public` tidak ada. Laravel tetap membaca `public_path()` di `lembur/public`, jadi buat symlink `lembur/public -> /home/lemburwe/public_html` (bukan menyalin ulang aset ke dua tempat). Detail di `PANDUAN_DEPLOY_SERVER.md` Bagian 4.
 * Panduan lengkap ada di `PANDUAN_DEPLOY_SERVER.md` Bagian 4 dan checklist DN.
 * `disable_functions` server memuat `exec,passthru,shell_exec,system`; `highlight_file` hanya dipakai Symfony saat `APP_DEBUG=true`, jadi biarkan `APP_DEBUG=false` di produksi.

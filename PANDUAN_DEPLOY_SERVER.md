@@ -522,6 +522,16 @@ Aplikasi menggunakan Vite untuk mem-bundle aset CSS dan JavaScript (TailwindCSS)
 > cp -a /home/<user>/lembur/public/build/. /home/<user>/public_html/build/
 > ```
 > Jika `lembur/public/build/manifest.json` hilang, semua halaman tampil `500` dengan pesan `ViteManifestNotFoundException: Vite manifest not found at: .../public/build/manifest.json`. Ini sering terjadi pada deploy zip yang tidak menyertakan folder `public/build`.
+>
+> **Jika seluruh isi `public` hanya diletakkan di `public_html`** (folder `lembur/public` tidak ada), Laravel tetap mencari `public_path()` di `lembur/public`. Buat symlink agar `public_path()` menunjuk ke document root:
+> ```bash
+> cd /home/<user>/lembur
+> mv public public.bak 2>/dev/null   # hanya bila ada folder public sisa
+> ln -s /home/<user>/public_html public
+> ls -l public/build/manifest.json
+> ls -l public/images/
+> ```
+> Setelah symlink ini dibuat, `public_path('build/...')` dan `public_path('images/...')` langsung membaca dari `public_html`. Jangan jalankan `php artisan storage:link` lagi, karena `public_html/storage` sudah berupa symlink manual ke `lembur-data/public` (lihat Skenario C).
 
 ---
 
